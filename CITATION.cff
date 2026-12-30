@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "Please cite this release if you use the finite verification software."
+message: "Please cite this article if you use the results or the accompanying finite checks."
 type: software
-title: "Sparsification of Monadically Stable Graph Classes by First-Order Transductions"
+title: "Constructive Sparsification of Monadically Stable Relational Structures by First-Order Transductions"
 authors:
   - family-names: "Peng"
     given-names: "Qian"
@@ -10,16 +10,21 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-30"
 repository-code: "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification"
 abstract: >-
-  Eight finite checks accompany the paper on first-order transductions
-  of nowhere dense graph classes. They cover ladder patterns, marked
-  rectangles, shallow minors, majority profiles, projection identities
-  and exact decoding from a tagged graph.
+  Every monadically stable class of finite structures over a fixed finite
+  relational vocabulary is covered by a single copying-free first-order
+  transduction of a nowhere dense class of finite simple graphs. A
+  deterministic encoder computes the marked graph without class advice
+  in polynomial time with a class-dependent exponent. Numerical ladder
+  bounds for unary expansions suffice to compute a fixed encoder, its
+  decoder and shallow clique exclusions at any requested depth.
 keywords:
   - monadic stability
   - first-order transductions
   - nowhere dense graph classes
   - finite model theory
+  - relational structures
+  - constructive sparsification

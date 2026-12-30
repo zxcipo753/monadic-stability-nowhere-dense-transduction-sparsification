@@ -1,499 +1,462 @@
-"""Finite checks for Sparsification of Monadically Stable Graph Classes
-by First-Order Transductions.
+"""Finite examples for constructive sparsification of relational structures.
 
-Run with OMP_NUM_THREADS=1 python3 -IB -W error verify.py.
-Only the Python standard library is needed. The checks exercise specific
-identities and finite examples. The general bounds are proved in the paper.
+The checks use only the Python standard library. They exercise specific
+presentations, graph witnesses and decoders, without implementing the
+general logical compiler.
 """
 
-from collections import Counter, defaultdict
-from itertools import combinations, permutations, product
+from functools import lru_cache
+from itertools import combinations, product
 
 
-def choose_bits(mask):
-    return [j for j in range(mask.bit_length()) if mask & (1 << j)]
+def partitions(total, largest):
+    """Enumerate partitions in nonincreasing order with bounded parts."""
+    if total == 0:
+        yield ()
+    for first in range(min(total, largest), 0, -1):
+        for rest in partitions(total - first, first):
+            yield (first,) + rest
 
 
-def all_ladders(rows, width, size):
-    """Independent direct test using all ordered choices on both sides."""
-    return {
-        (xs, ys)
-        for xs in permutations(range(len(rows)), size)
-        for ys in permutations(range(width), size)
-        if all(((rows[x] >> y) & 1) == (i <= j)
-               for i, x in enumerate(xs) for j, y in enumerate(ys))
-    }
+def check_support_and_majorities():
+    # In the absence of a group determining the point by itself, split
+    # whole groups into two collections, both of determining size.
+    tested = 0
+    for t in range(1, 7):
+        for sizes in partitions(3 * t, t - 1):
+            prefix = 0
+            for size in sizes:
+                prefix += size
+                if prefix >= t:
+                    break
+            assert t <= prefix <= 2 * t - 2
+            assert sum(sizes) - prefix >= t
+            tested += 1
+
+    rectangles = 0
+    for limit in range(1, 9):
+        k = 1 + max(4 * limit, 2 * (limit * limit + limit))
+        for a in range(k + 1):
+            for b in range(k // 2 + 1, k + 1):
+                if a * b <= limit * (a + b):
+                    assert a <= limit
+                rectangles += 1
+    return tested, rectangles
 
 
-def height_one(rows):
-    return all(a == b or not (a & b) for a, b in combinations(rows, 2))
+def tree_rank(rows, masks):
+    """Exact maximum depth. A mask gives the set answering yes to a test."""
+    masks = tuple(set(masks))
+
+    @lru_cache(maxsize=None)
+    def visit(active):
+        if not active:
+            return -1
+        best = 0
+        for mask in masks:
+            yes = active & mask
+            no = active ^ yes
+            if yes and no:
+                best = max(best, 1 + min(visit(yes), visit(no)))
+        return best
+
+    return visit((1 << rows) - 1)
 
 
-def height_at_most_two(rows, width):
-    # For each ordered triple of rows, columns 100, 110 and 111 are
-    # disjoint categories. One column of each type is necessary and sufficient.
-    assert all(0 <= r < (1 << width) for r in rows)
-    return not any((a & ~b & ~c) and (a & b & ~c) and (a & b & c)
-                   for a, b, c in permutations(rows, 3))
+def rank_at(table, sizes, axis):
+    masks = {}
+    for entry in table:
+        key = entry[:axis] + entry[axis + 1 :]
+        masks[key] = masks.get(key, 0) | (1 << entry[axis])
+    return tree_rank(sizes[axis], masks.values())
 
 
-def test_ladders():
-    counts = [0] * 4
-    for rows in product(range(8), repeat=3):
-        ranks = [bool(all_ladders(rows, 3, s)) for s in (1, 2, 3)]
-        assert ranks == sorted(ranks, reverse=True)
-        h = sum(ranks)
-        counts[h] += 1
-        assert height_one(rows) == (h <= 1)
-        assert height_at_most_two(rows, 3) == (h <= 2)
-        if h <= 1:
-            blocks = [(tuple(i for i, a in enumerate(rows) if a == b), b)
-                      for b in set(rows) if b]
-            assert all(not (set(l) & set(ll)) and not (r & rr)
-                       for (l, r), (ll, rr) in combinations(blocks, 2))
-            assert all(any(i in l and r & (1 << j) for l, r in blocks)
-                       == bool(rows[i] & (1 << j))
-                       for i, j in product(range(3), repeat=2))
-    assert counts == [1, 127, 348, 36]
-    assert all_ladders(tuple(32 - (1 << i) for i in range(5)), 5, 5)
-
-    # Hitting every old maximum pattern can create a different one.
-    before = (0b011, 0b010)
-    toggle = (0b001, 0b100)
-    after = tuple(a ^ b for a, b in zip(before, toggle))
-    old = all_ladders(before, 3, 2)
-    new = all_ladders(after, 3, 2)
-    assert len(old) == len(new) == 1 and old.isdisjoint(new)
-    assert all(any(toggle[i] & (1 << j) for i in xs for j in ys)
-               for xs, ys in old)
-    # Two labels can cover the same entry, even with C4-free incidences.
-    rectangles = [({0, 1}, {0}), ({0}, {0, 1})]
-    hits = sum(0 in a and 0 in b for a, b in rectangles)
-    assert bool(hits) and hits % 2 == 0
-    print("PASS  direct 3x3 counts", counts, "and fresh-ladder/overlap controls")
-
-
-def c4_free(stars):
-    return all(len(a & b) <= 1 for a, b in combinations(stars, 2))
-
-
-def test_crowns():
-    for k in range(3, 10):
-        vertices = range(3 * k)
-        rows = [{y for y in vertices if x != y and x // k == y // k}
-                for x in vertices]
-        pred = [set() for _ in vertices]
-        left, right = [], []
-        for mark in range(0, 3 * k, k):
-            a = {x for x in vertices if rows[mark] & rows[x]}
-            b = set().union(*(rows[x] for x in a))
-            left.append(a)
-            right.append(b)
-            for x in a:
-                pred[x].update(b)
-        assert c4_free(left) and c4_free(right)
-        assert not c4_free(left + left) and not c4_free(right + right)
-        holes = [r ^ p for r, p in zip(rows, pred)]
-        assert holes == [{i} for i in vertices]
-        masks = tuple(sum(1 << y for y in r) for r in rows)
-        assert not height_one(masks) and height_at_most_two(masks, len(rows))
-        assert height_one(tuple(1 << i for i in vertices))
-        assert all((p ^ h) == r and not (h ^ {i})
-                   for i, (p, h, r) in enumerate(zip(pred, holes, rows)))
-    print("PASS  seven crown sizes, heights (2, 1, 0), duplicate hubs rejected")
+def check_ternary_profiles():
+    # Elements are (group, index), coded as group*k+index.
+    # For each test with any true answers the column is one group minus
+    # one element. This excludes a 3-ladder and gives row rank at most 2.
+    k, limit, d = 17, 2, 2
+    assert k % 2 and k > max(
+        3 * (2 * limit + 1),
+        4 * limit,
+        2 * (limit**2 + limit),
+        d * limit + 2,
+        2 ** (d + 1) * limit,
+    )
+    axes = range(3)
+    tables = {}
+    ranks = {}
+    tests = 0
+    for mask in sorted(range(8), key=lambda n: bin(n).count("1")):
+        sizes = tuple(2 if mask & (1 << i) else 2 * k for i in axes)
+        current = set()
+        for entry in product(*(range(n) for n in sizes)):
+            if not mask:
+                bit = len({v // k for v in entry}) == 1 and sum(entry) % k != 0
+            else:
+                outcomes = []
+                for i in axes:
+                    if not mask & (1 << i):
+                        continue
+                    old = tables[mask ^ (1 << i)]
+                    group = entry[i]
+                    votes = sum(
+                        entry[:i] + (group * k + j,) + entry[i + 1 :] in old
+                        for j in range(k)
+                    )
+                    assert min(votes, k - votes) <= limit
+                    outcomes.append(votes > k // 2)
+                    tests += 1
+                assert len(set(outcomes)) == 1
+                bit = outcomes[0]
+                groups = {
+                    v if mask & (1 << i) else v // k
+                    for i, v in enumerate(entry)
+                }
+                assert bit == (len(groups) == 1)
+            if bit:
+                current.add(entry)
+        tables[mask] = current
+        ranks[mask] = tuple(rank_at(current, sizes, i) for i in axes)
+        assert all(
+            rank <= d - bool(mask & (1 << i))
+            for i, rank in enumerate(ranks[mask])
+        )
+        if mask:
+            assert sum(ranks[mask]) < sum(ranks[0])
+    assert ranks[0] == (2, 2, 2)
+    assert ranks[7] == (1, 1, 1)
+    return tests, ranks[0], ranks[7]
 
 
-def twin_reduced_components(rows, width):
-    left = sorted(set(rows) - {0})
-    columns = sorted({tuple(i for i, a in enumerate(left) if a & (1 << j))
-                      for j in range(width)} - {()})
-    rights = {i: {j for j, c in enumerate(columns) if i in c}
-              for i in range(len(left))}
-    remaining = set(rights)
-    while remaining:
-        part = {min(remaining)}
-        while True:
-            nbr = set().union(*(rights[i] for i in part))
-            closure = {i for i in remaining if rights[i] & nbr}
-            if closure == part:
-                break
-            part = closure
-        remaining -= part
-        yield [rights[i] for i in sorted(part)], nbr
+def components(adj, base):
+    """Components off a base and their entire neighborhoods in that base."""
+    unseen = set(adj) - base
+    result = []
+    while unseen:
+        start = unseen.pop()
+        part = {start}
+        frontier = [start]
+        while frontier:
+            more = adj[frontier.pop()] & unseen
+            unseen.difference_update(more)
+            part.update(more)
+            frontier.extend(more)
+        neighbors = set().union(*(adj[v] for v in part)) & base
+        result.append((part, neighbors))
+    return result
 
 
-def test_height_two_split():
-    valid = dense = 0
-    for rows in product(range(16), repeat=4):
-        if height_at_most_two(rows, 4):
-            valid += 1
-            for sets, cols in twin_reduced_components(rows, 4):
-                if not c4_free(sets):
-                    dense += 1
-                    holes = [cols - s for s in sets]
-                    assert all(len(h) <= 1 for h in holes)
-                    assert sum(map(len, holes)) == len(set().union(*holes))
-    assert (valid, dense) == (35872, 2688)
-    print("PASS  all 65536 matrices of size 4x4,", valid,
-          "of height <= 2,", dense, "dense reduced components")
+def simple_graph(n, edges):
+    adj = {i: set() for i in range(n)}
+    for x, y in edges:
+        assert x != y
+        adj[x].add(y)
+        adj[y].add(x)
+    return adj
 
 
-def depth_model(adj, centers, parts, pairs, radius):
-    assert len(centers) == len(parts)
-    assert sum(map(len, parts)) == len(set().union(*parts))
-    for center, part in zip(centers, parts):
-        assert center in part
+def small_graphs():
+    pairs = list(combinations(range(4), 2))
+    for size in range(len(pairs) + 1):
+        for edges in combinations(pairs, size):
+            yield simple_graph(4, edges)
+    for edges in combinations(combinations(range(5), 2), 4):
+        graph = simple_graph(5, edges)
+        if len(components(graph, set())) == 1:
+            yield graph
+    # Two branch points, repeated leaves and a path of length two.
+    yield simple_graph(
+        8, [(0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (1, 6), (6, 7)]
+    )
+
+
+def check_contacts():
+    # Equal boundary is necessary for copies. Allow all components with
+    # that boundary as candidates, subject to the indicated hypotheses.
+    counts = [0, 0, 0]
+    for graph in small_graphs():
+        views = []
+        for mask in range(1 << len(graph)):
+            base = {v for v in graph if mask & (1 << v)}
+            views.append((base, components(graph, base)))
+        for (m, left), (n, right) in product(views, repeat=2):
+            for u, um in left:
+                if not u & n:
+                    continue
+                for v, vn in right:
+                    if not v & m:
+                        continue
+                    linked = bool(um & v)
+                    assert linked == bool(vn & u)
+                    copies_v = [s for s, sn in right if sn == vn]
+                    if not linked:
+                        for r, rm in left:
+                            if rm == um:
+                                assert sum(bool(r & s) for s in copies_v) <= 1
+                                counts[0] += 1
+                        continue
+                    counts[1] += 1
+                    for s in copies_v:
+                        for w, wm in left:
+                            if w == u or w & vn:
+                                # The latter violates the two-neighbor restriction.
+                                continue
+                            if not w & n and w & s:
+                                # A common-position stream would have to be
+                                # in a different component from this V-copy.
+                                continue
+                            for z, zm in left:
+                                if z != u and zm == wm:
+                                    assert not z & s
+                                    counts[2] += 1
+    assert all(counts)
+    return tuple(counts)
+
+
+def check_branch_sets(graph, branches, centers, radius):
+    occupied = set()
+    assert len(branches) == len(centers)
+    for branch, center in zip(branches, centers):
+        assert center in branch and not occupied & branch
+        occupied.update(branch)
         reached = {center}
         for _ in range(radius):
-            reached |= part & set().union(*(adj[x] for x in reached))
-        assert reached == part
-    return all(any(adj[u] & parts[j] for u in parts[i]) for i, j in pairs)
+            reached |= set().union(*(graph[x] for x in reached)) & branch
+        assert reached == branch
+    for a, b in combinations(branches, 2):
+        assert any(graph[x] & b for x in a)
 
 
-def test_joint_minors():
-    n = 9
-    hubs = list(range(2 * n))
-    rows = [{(i, j) for j in range(n)} for i in range(n)]
-    cols = [{(i, j) for i in range(n)} for j in range(n)]
-    assert c4_free(rows + cols)
-    assert all(len(set().union(*family)) == sum(map(len, family)) == n * n
-               for family in (rows, cols))
-    adj = defaultdict(set)
-    for h, cells in enumerate(rows + cols):
-        for cell in cells:
-            adj[h].add(cell)
-            adj[cell].add(h)
-    parts = [s | {i} for i, s in enumerate(rows)] + [{j + n} for j in range(n)]
-    pairs = list(product(range(n), range(n, 2 * n)))
-    assert depth_model(adj, hubs, parts, pairs, 1)
-    merged = [parts[i] | parts[n + i] for i in range(n)]
-    assert depth_model(adj, hubs[:n], merged, combinations(range(n), 2), 2)
-    adj[n].remove((0, 0))
-    adj[0, 0].remove(n)
-    assert not depth_model(adj, hubs, parts, pairs, 1)
-    print("PASS  joint K(9,9) at depth 1, K9 at depth 2, missing contact detected")
+def check_minor_examples():
+    m = 9
+    # One vertex for each unordered triple including a fixed last element.
+    # Keep only the edges needed for the minor.
+    edges = []
+    branches = [{i} for i in range(m)]
+    triples = list(combinations(range(m), 2))
+    for idx, (i, j) in enumerate(triples, start=m + 1):
+        edges.extend(((idx, i), (idx, j), (idx, m)))
+        branches[i].add(idx)
+    graph = simple_graph(m + 1 + len(triples), edges)
+    check_branch_sets(graph, branches, range(m), 1)
+    # Row and column stars on a common set of cells.
+    edges = []
+    branches = [{i, i + m} for i in range(m)]
+    for i, j in product(range(m), repeat=2):
+        cell = 2 * m + m * i + j
+        branches[i].add(cell)
+        edges.extend(((i, cell), (m + j, cell)))
+    check_branch_sets(simple_graph(2 * m + m * m, edges), branches, range(m), 2)
+    return m
 
 
-def test_words_and_density():
-    d, girth = 3, 9
-    words = [()]
-    layer = [()]
-    for _ in range(girth):
-        layer = [w + (i,) for w in layer for i in range(d) if w[-1:] != (i,)]
-        words.extend(layer)
-    assert len(words) == 1 + d * (pow(2, girth) - 1)
+def tagged_host(domains, predicates, unary, nullary, index_tag=0):
+    """Represent a finite unary/binary structure solely by a tagged simple graph."""
+    graph = {}
+    tags = {}
+    number = {}
 
-    def move(w, letter):
-        if w[-1:] == (letter,):
-            return w[:-1]
-        return w + (letter,) if len(w) < girth else w
+    def vertex(*colors):
+        index = len(graph)
+        graph[index] = set()
+        for color in colors:
+            tags.setdefault(color, set()).add(index)
+        return index
 
-    for w in words:
-        assert all(move(move(w, i), i) == w for i in range(d))
-        image = ()
-        for i in w:
-            image = move(image, i)
-        assert image == w
+    def edge(u, v):
+        assert u != v and v not in graph[u]
+        graph[u].add(v)
+        graph[v].add(u)
 
-    # 7 points and 7 translates of a (7,3,1) difference set.
-    left = [{i} for i in range(7)]
-    right = [{i, (i + 1) % 7, (i + 3) % 7} for i in range(7)]
-    assert c4_free(right)
-    edges = [(i, j) for i in range(7) for j in range(7) if left[i] & right[j]]
-    assert len(edges) == 21
-    observed = Counter()
-    for colors in product(range(3), repeat=7):
-        private_l, private_r, shared = (
-            {z for z, c in enumerate(colors) if c == v} for v in range(3)
-        )
-        keep = [(i, j) for i, j in edges if not left[i] & private_r
-                and not right[j] & private_l
-                and left[i] & shared == right[j] & shared]
-        assert len(keep) <= len(left) + len(right)
-        for i, j in keep:
-            assert left[i] & right[j] == left[i] & shared
-            observed[i, j] += 1
-    assert all(observed[i, j] == pow(3, 7 - len(left[i] | right[j]))
-               for i, j in edges)
-    print("PASS  1534 reduced words and all 2187 label colorings on 21 edges")
+    for sort, values in domains.items():
+        for key in values:
+            number[sort, key] = vertex(("base", sort))
+    for name, sort, support in unary:
+        tags["unary", name] = {number[sort, key] for key in support}
+    for name, xsort, ysort, relation in predicates:
+        left, right = {}, {}
+        for role, mapping, sort in [("L", left, xsort), ("R", right, ysort)]:
+            for key in domains[sort]:
+                mapping[key] = vertex((role, name))
+                edge(number[sort, key], mapping[key])
+        for x, y in relation:
+            edge(left[x], right[y])
+    marker = vertex(("marker", index_tag))
+    for bit in nullary:
+        tags["flag", bit] = {marker}
+    return graph, tags, number
 
 
-def test_majorities():
-    # Enumerate rows with at most one exception, then filter by columns.
-    choices = [row for row in product((0, 1), repeat=5) if sum(row) in (0, 1, 4, 5)]
-    assert len(choices) == 12
-    ok = 0
-    for matrix in product(choices, repeat=5):
-        cols = list(map(sum, zip(*matrix)))
-        if all(z in (0, 1, 4, 5) for z in cols):
-            ok += 1
-            by_rows = sum(sum(r) >= 4 for r in matrix)
-            by_cols = sum(z >= 4 for z in cols)
-            assert (by_rows >= 4 and by_cols >= 4) or (by_rows <= 1 and by_cols <= 1)
-    assert ok == 5712
-    for loss in range(1, 1001):
-        # The least prohibited exceptional count with the least majority size
-        # just above the bound in Section 3 already contradicts (2).
-        majority = pow(loss, 2) + loss + 1
-        exceptions = loss + 1
-        assert exceptions * majority - loss * (exceptions + majority) == 1
-        # Keeping 2L+1 of the good children under simultaneous tests.
-        n = 2 * (pow(loss, 2) + loss) + 1
-        assert n - 2 * loss >= 2 * loss + 1 and n > 4 * loss
-    print("PASS  248832 row-admissible 5x5 arrays,", ok,
-          "also column-admissible, 1000 threshold checks")
+def read_predicate(graph, tags, name, x, y):
+    left = graph[x] & tags.get(("L", name), set())
+    right = graph[y] & tags.get(("R", name), set())
+    return any(graph[u] & right for u in left)
 
 
-def alternating_arm(first, length, tags):
-    # Tag 0 is A, tag 1 is B. Each path leaves the corner on the first move.
-    return tuple(((first + j) % 2, tags[j]) for j in range(length))
+def check_graph_decoder():
+    # A small pair domain (a function graph), its two projections and
+    # a group quotient encode an ordered relation of arity four.
+    real = list(range(8))
+    groups = [0, 0, 1, 1, 1, 2, 2, 2]
+    successor = [(x, (x + 1) % len(real)) for x in real]
+    domains = {"P": [0, 1, 2], "O": real, "Z": successor}
+    predicates = [
+        ("first", "Z", "O", [(pair, pair[0]) for pair in successor]),
+        ("second", "Z", "O", [(pair, pair[1]) for pair in successor]),
+        ("group", "O", "P", list(enumerate(groups))),
+        ("loop", "O", "O", [(x, x) for x in real if x % 2 == 0]),
+    ]
+    unary = [("selected", "Z", {pair for pair in successor if pair[0] < 4})]
+    graph, tags, ids = tagged_host(domains, predicates, unary, {"on"})
+    assert all(
+        u not in graph[u] and all(u in graph[v] for v in graph[u])
+        for u in graph
+    )
+    vertices = [ids["O", i] for i in real]
+    members = {
+        u: {
+            v for v in tags["base", "P"]
+            if read_predicate(graph, tags, "group", u, v)
+        }
+        for u in vertices
+    }
+    assert all(len(s) == 1 for s in members.values())
+    lookup = {}
+    for i, j in product(real, repeat=2):
+        x, y = vertices[i], vertices[j]
+        lookup[x, y] = {
+            v for v in tags["base", "Z"]
+            if read_predicate(graph, tags, "first", v, x)
+            and read_predicate(graph, tags, "second", v, y)
+        }
+        assert len(lookup[x, y]) <= 1
+        assert read_predicate(graph, tags, "loop", x, y) == (i == j and i % 2 == 0)
+
+    def decode(a, b, c, d):
+        pairs = lookup[a, b]
+        if pairs:
+            selected = bool(pairs & tags["unary", "selected"])
+            return selected == (members[c] == members[d])
+        return (members[a] == members[c]) != (members[b] == members[d])
+
+    count = 0
+    for a, b, c, d in product(real, repeat=4):
+        if (a, b) in successor:
+            expected = (a < 4) == (groups[c] == groups[d])
+        else:
+            expected = (groups[a] == groups[c]) != (groups[b] == groups[d])
+        assert decode(vertices[a], vertices[b], vertices[c], vertices[d]) == expected
+        count += 1
+    assert tags["marker", 0] == tags["flag", "on"]
+    assert ("flag", "off") not in tags
+    for flag in (False, True):
+        empty, marks, ids = tagged_host({}, [], [], {"yes"} if flag else set())
+        assert not ids and empty == {0: set()}
+        assert bool(marks.get(("flag", "yes"))) == flag
+    return count
 
 
-def quadrant_edges(horizontal, vertical):
-    """Local equalities forced by (6) in one quadrant, without telescoping.
-
-    At positive distance the previous map fixes the point by idempotence.
-    Thus only the next letter can move it, unless both maps fix it.
-    The two axes at distance zero have *both* maps active, with known tag.
-    """
-    width, height = len(horizontal), len(vertical)
-    a = 2 * horizontal[0][0] - 1
-    b = 2 * vertical[0][0] - 1
-    links = []
-    for i in range(width + 1):
-        for j in range(height + 1):
-            if i + j > 0:
-                cell = (a * i, b * j)
-                if i < width:
-                    tag_conflict = (horizontal[i][1] == 0 if j == 0 else
-                                    j == height or horizontal[i] != vertical[j])
-                    if tag_conflict:
-                        links.append((cell, (a * (i + 1), b * j)))
-                if j < height:
-                    tag_conflict = (vertical[j][1] == 1 if i == 0 else
-                                    i == width or vertical[j] != horizontal[i])
-                    if tag_conflict:
-                        links.append((cell, (a * i, b * (j + 1))))
-    return links
+def check_gaifman_loss():
+    # Check recoverability of the unequal-size equivalence classes in the
+    # ternary relation, despite identical Gaifman graphs to complete triples.
+    groups = [i for i in range(5) for _ in range(i + 2)]
+    real = range(len(groups))
+    pairs = set()
+    first_two = set()
+    for x, y, z in product(real, repeat=3):
+        if x != y and groups[x] == groups[y] != groups[z]:
+            first_two.add((x, y))
+            pairs.update(combinations(sorted((x, y, z)), 2))
+    assert pairs == set(combinations(real, 2))
+    assert all(
+        (x == y or (x, y) in first_two) == (groups[x] == groups[y])
+        for x, y in product(real, repeat=2)
+    )
+    return len(pairs)
 
 
-def test_comparison():
-    # Unroll the two possible alternating paths out of each endpoint. The
-    # unrolled diagrams have fewer coincidences than the original maps.
-    def arms(first, tag):
-        return [alternating_arm(first, length, (tag,) + tail)
-                for length in range(1, 5)
-                for tail in product((0, 1), repeat=length - 1)]
+def check_local_search():
+    # Three candidate descriptions for one ternary symbol.
+    # Use functional projections on true prefixes and on true triples,
+    # increasing the K_{s,s} exclusion bound until both pair domains pass.
+    def excludes(pairs, n, s):
+        for rows in combinations(range(n), s):
+            common = set(range(n))
+            for x in rows:
+                common.intersection_update(y for a, y in pairs if a == x)
+            if len(common) >= s:
+                return False
+        return True
 
-    left0, left1 = arms(0, 0), arms(1, 0)
-    right0, right1 = arms(0, 1), arms(1, 1)
-    table = {(a, b): quadrant_edges(a, b) for a in left0 + left1
-             for b in right0 + right1}
-    trials = 0
-    for a, b, c, d in product(left0, left1, right0, right1):
-        equal = defaultdict(list)
-        for key in ((a, c), (a, d), (b, c), (b, d)):
-            for u, v in table[key]:
-                equal[u].append(v)
-                equal[v].append(u)
-        reached = {(-1, 0)}
-        stack = list(reached)
-        while stack:
-            cell = stack.pop()
-            for other in equal[cell]:
-                if other not in reached:
-                    reached.add(other)
-                    stack.append(other)
-        assert {(1, 0), (0, 1), (0, -1)} <= reached
-        assert (0, 0) not in reached
-        trials += 1
-    assert trials == pow(15, 4)
+    n = 2
+    triples = list(product(range(n), repeat=3))
+    chosen = [0, 0, 0]
+    for bits in range(1 << len(triples)):
+        true = {t for i, t in enumerate(triples) if bits & (1 << i)}
+        prefixes = {t[:2] for t in true}
+        for branch, bound in enumerate([1, 2, n + 1]):
+            if not excludes(prefixes, n, bound):
+                continue
+            # First create the prefix sort and then the true tuple sort.
+            pairing = {(t[:2], t[2]) for t in true}
+            if any(
+                all((p, z) in pairing for p, z in product(rows, cols))
+                for rows in combinations(prefixes, bound)
+                for cols in combinations(range(n), bound)
+            ):
+                continue
+            domain = {"O": list(range(n)), "P": sorted(prefixes), "T": sorted(true)}
+            predicates = [
+                ("left", "P", "O", [(p, p[0]) for p in prefixes]),
+                ("right", "P", "O", [(p, p[1]) for p in prefixes]),
+                ("prefix", "T", "P", [(t, t[:2]) for t in true]),
+                ("last", "T", "O", [(t, t[2]) for t in true]),
+            ]
+            graph, tags, ids = tagged_host(
+                domain, predicates, [], set(), index_tag=branch
+            )
+            assert len(tags["marker", branch]) == 1
+            assert all(not graph[v] for v in tags["marker", branch])
 
-    # Check (9) index by index and (10) as an integer coefficient identity.
-    # Subtract the common terminal value, so z[n]=0 after the cut.
-    for cut in range(1, 65):
-        terms = Counter()
-        for n in range(1, cut + 1):
-            for s in (0, 1):
-                t = (s + n - 1) % 2
-                path = [(s + step) % 2 for step in range(n + 2)]
-                for k in range(1, n + 1):
-                    ell = n + 1 - k
-                    assert (s + k) % 2 == (t + ell) % 2
-                    assert (s + n - k) % 2 == (t + n - ell) % 2
-                    assert path[k - 1] == path[k + 1]
-                    assert path[:k] + path[k + 2:] == path[:n]
-            for k in range(1, n + 1):
-                terms[n, k] += pow(-1, n - k)
-                if n + 2 <= cut:
-                    terms[n + 2, k] -= pow(-1, n - k)
-            terms[n, n] -= 1
-            if n + 1 <= cut:
-                terms[n + 1, n] += 1
-        assert all(value == 0 for value in terms.values())
-    print("PASS  all", trials, "four-arm projection diagrams through length 4,"
-          " alternating coefficients through 64")
+            def project(key, v, role):
+                values = [
+                    u for u in tags.get(("base", role), ())
+                    if read_predicate(graph, tags, key, v, u)
+                ]
+                assert len(values) == 1
+                return values[0]
+
+            recovered = set()
+            for t in tags.get(("base", "T"), ()):
+                p = project("prefix", t, "P")
+                first = project("left", p, "O")
+                second = project("right", p, "O")
+                last = project("last", t, "O")
+                recovered.add((first, second, last))
+            assert recovered == {tuple(ids["O", v] for v in t) for t in true}
+            chosen[branch] += 1
+            break
+        else:
+            raise AssertionError("no local witness")
+    assert sum(chosen) == 2 ** len(triples)
+    assert chosen == [1, 140, 115]
+    return tuple(chosen)
 
 
-def test_decoder():
-    # An explicit hierarchy with two raised levels on both sides. The original
-    # simple graph is complete between groups, with a matching in each group.
-    # Every row/column list below uses distinct vertices or distinct profiles.
-    n, loss = 25, 3
-    assert n > max(2 * (pow(loss, 2) + loss), 4 * loss, 3 * loss + 2, 4 * loss)
-    sizes = [n * n, n + 1, 1]
-    groups = [range(i * n, (i + 1) * n) for i in range(n)]
-    transversal = range(0, n * n, n)
-    members = [groups + [transversal], [range(n)]]
-
-    def original(x, y):
-        g, a = divmod(x, n)
-        h, b = divmod(y, n)
-        return int(g != h or (a ^ 1) == b)
-
-    # A full depth-3 decision tree is impossible. After an initial zero
-    # answer the candidates are in one group, in which a further split
-    # leaves at most one candidate on the one branch. Also, in a ladder
-    # of size 4 the first column would force rows 2,3,4 into a single group.
-    # Columns 2,3 miss row 4, so row 2 could not see both.
-    for y in range(sizes[0]):
-        zeros = {x for x in range(sizes[0]) if not original(x, y)}
-        assert zeros <= set(groups[y // n])
-        assert sum(original(x, y) for x in groups[y // n]) <= 1
-    witness_x, witness_y = (n, 0, n - 1), (2, 1, 2 * n)
-    assert all(original(x, y) == (i <= j) for i, x in enumerate(witness_x)
-               for j, y in enumerate(witness_y))
-
-    # Exhaust the possibilities for an N-list by group counts. In a group
-    # with k selected rows the unmatched column sees k zeros. Each other
-    # column sees k or k-1 zeros. At both admissible extremes of k, every
-    # admissible column in that group has the same majority as the unmatched
-    # one. At most one group is heavy. The displayed lists witness every
-    # possible profile, including all ones.
-    for k in range(n + 1):
-        if min(k, n - k) <= loss:
-            for zeros in {k, max(0, k - 1)}:
-                if min(zeros, n - zeros) <= loss:
-                    assert (2 * k > n) == (2 * zeros > n)
-    assert 2 * (n - loss) > n
-
-    def vote(values):
-        total = sum(values)
-        assert min(total, n - total) <= loss
-        return int(2 * total > n)
-
-    relation = {}
-    for i in range(3):
-        for j in range(3):
-            block = []
-            for x in range(sizes[i]):
-                row = []
-                for y in range(sizes[j]):
-                    values = []
-                    if i == j == 0:
-                        values.append(original(x, y))
-                    if i:
-                        values.append(vote(relation[i - 1, j][u][y]
-                                           for u in members[i - 1][x]))
-                    if j:
-                        values.append(vote(relation[i, j - 1][x][v]
-                                           for v in members[j - 1][y]))
-                    assert len(set(values)) == 1
-                    row.append(values[0])
-                block.append(tuple(row))
-            relation[i, j] = tuple(block)
-    for i in range(3):
-        assert len(set(relation[i, 0])) == sizes[i]
-        assert len(set(zip(*relation[0, i]))) == sizes[i]
-    assert all(relation[1, 0][i][y] == (i != y // n)
-               for i in range(n + 1) for y in range(n * n))
-    assert all(relation[0, 1][y][i] == (i != y // n)
-               for i in range(n + 1) for y in range(n * n))
-    # Exhaust every second-level witness up to permutation on both sides.
-    second_level = list(combinations(range(n + 1), n))
-    assert len(second_level) == n + 1
-    for indices in second_level:
-        assert all(vote(relation[1, 0][u][y] for u in indices)
-                   for y in range(n * n))
-        assert all(vote(relation[0, 1][x][v] for v in indices)
-                   for x in range(n * n))
-    assert sizes[2] < n
-    assert all(not relation[0, 0][x][x] for x in range(sizes[0]))
-
-    # Implement one example of the error encoder in (11) and Section 7.
-    # All noninitial levels predict one. At (0,0) test the two absent links
-    # to level one and the relation between those level-one vertices.
-    def initial_prediction(matrix):
-        row_gaps = [choose_bits(sum((1 - bit) << j for j, bit in enumerate(row)))
-                    for row in matrix[0, 1]]
-        col_gaps = [[a for a, row in enumerate(matrix[1, 0]) if not row[y]]
-                    for y in range(sizes[0])]
-        assert all(len(g) == 1 for g in row_gaps + col_gaps)
-        return tuple(tuple(int(any(matrix[1, 1][a][b] for a in ys for b in xs))
-                           for ys in col_gaps) for xs in row_gaps)
-
-    def guess(matrix, i, j):
-        if (i, j) == (0, 0):
-            return initial_prediction(matrix)
-        return ((1,) * sizes[j],) * sizes[i]
-
-    adj = {("O", v): set() for v in range(sizes[0])}
-    adj.update({(tag, i, v): set() for tag in ("X", "Y")
-                for i, count in enumerate(sizes) for v in range(count)})
-    assert len(adj) == sizes[0] + 2 * sum(sizes)
-
-    def link(a, b):
-        adj[a].add(b)
-        adj[b].add(a)
-
-    for v in range(sizes[0]):
-        link(("O", v), ("X", 0, v))
-        link(("O", v), ("Y", 0, v))
-    errors = {}
-    for (i, j), block in relation.items():
-        prediction = guess(relation, i, j)
-        errors[i, j] = 0
-        for x, row in enumerate(block):
-            for y, bit in enumerate(row):
-                if bit ^ prediction[x][y]:
-                    errors[i, j] += 1
-                    link(("X", i, x), ("Y", j, y))
-    assert errors[0, 0] == n * (n - 1)
-    assert errors[1, 1] == n and errors[0, 1] == errors[1, 0] == n * n
-    assert sum(errors.values()) == n * (n - 1) + n + 2 * n * n
-
-    # Use only tagged adjacency and the fixed formulas for decoding.
-    recovered = {}
-    for i, j in sorted(relation, key=sum, reverse=True):
-        p = guess(recovered, i, j)
-        recovered[i, j] = tuple(
-            tuple(bit ^ int(("Y", j, y) in adj["X", i, x])
-                  for y, bit in enumerate(row))
-            for x, row in enumerate(p)
-        )
-    assert recovered == relation
-    partners = [dict((a, k) for a, level, k in adj["O", v] if level == 0)
-                for v in range(sizes[0])]
-    assert all(recovered[0, 0][p["X"]][q["Y"]] == original(x, y)
-               for x, p in enumerate(partners) for y, q in enumerate(partners))
-
-    # Count all triples of common neighbors across the combined host.
-    triples = Counter(frozenset(t) for neighbors in adj.values()
-                      for t in combinations(neighbors, 3))
-    assert max(triples.values()) < 3
-    print("PASS  two raised levels, all nine relations,",
-          pow(sizes[0], 2), "ordered pairs decoded, joint K(3,3) exclusion")
+def main():
+    if not __debug__:
+        raise RuntimeError("run with assertions enabled")
+    print("support partitions and majority counts", check_support_and_majorities())
+    print("ternary profile tests and ranks", check_ternary_profiles())
+    print("component contact cases", check_contacts())
+    print("orders of both exhibited minors", check_minor_examples())
+    print("ordered four-argument queries", check_graph_decoder())
+    print("pairs of the complete Gaifman graph", check_gaifman_loss())
+    print("ternary tables by first passing description", check_local_search())
+    print("All finite checks passed.")
 
 
 if __name__ == "__main__":
-    if not __debug__:
-        raise RuntimeError("Verification requires active assertions")
-    test_ladders()
-    test_crowns()
-    test_height_two_split()
-    test_joint_minors()
-    test_words_and_density()
-    test_majorities()
-    test_comparison()
-    test_decoder()
-    print("PASS  all 8 finite test groups. No skipped checks.")
+    main()
+
