@@ -47,10 +47,11 @@
 \maketitle
 
 \begin{abstract}
-We give a deterministic algorithm that encodes every monadically
-stable class of finite relational structures by marked simple graphs
-in a single nowhere dense class. For maximum arity \(a\ge2\), the
-algorithm uses no class advice and runs in
+Fix a finite relational vocabulary \(\Sigma\) of arity at most \(a\),
+where \(a\ge2\). We give a deterministic encoder depending only on
+\(\Sigma\). For each monadically stable input class \(\mathcal C\),
+the encoder produces marked simple graphs in one nowhere dense class
+depending on \(\mathcal C\). It uses no class advice and runs in
 \(O_{\mathcal C,\Sigma}((n+2)^{a+14})\) time on \(n\) elements.
 One finite palette and one copying-free first-order decoder suffice
 on the class. The vertex and edge counts are
@@ -58,15 +59,16 @@ on the class. The vertex and edge counts are
 \(\epsilon>0\). First-order model checking has the same time exponent,
 with effective parameter dependence given computable ladder bounds.
 Query lower bounds for bit tables and unindexed tuple lists show
-why the exponent in the number of elements must depend on arity.
+why the encoding exponent in the number of elements must depend on arity.
 
 For jointly monadically dependent hosts we characterize the hereditary
 families of tree orders that suffice for nowhere dense graphs equipped
-with a private linear order at each vertex. For binary vocabularies,
-linear orders give exactly bounded twin-width, already via ordered
-matchings. With arbitrary tree orders the cover conditions for
-monadically stable relational reducts, nowhere dense graph reducts
-and matching reducts are equivalent. The general forward implication
+with a private linear order at each vertex. For binary vocabularies
+we give a direct ordered matching construction for the characterization
+of bounded twin-width by linear orders. With arbitrary tree orders
+we extend the equivalence of nowhere dense graph and matching covers
+to hosts with possibly dense monadically stable relational reducts.
+The general forward implication
 of Buffi\`ere--Ossona de Mendez Conjecture~7.1 remains open.
 It asks whether every monadically NIP hereditary graph class is an
 FO transduction of a jointly dependent hereditary class of nowhere
@@ -145,11 +147,11 @@ available to the algorithm alone.
 \begin{mainthm}[Class-independent time exponent]\label{thm:main}
 Let \(\Sigma\) be a finite relational vocabulary of maximum arity
 at most \(a\), where \(a\ge2\). There is a deterministic algorithm
-\(E_\Sigma\) taking only the finite input structure. For every
-monadically stable class \(\mathcal C\) of such structures one can fix
-a single nowhere dense class \(\cD\) of finite simple graphs, a finite
-unary palette and a copying-free FO decoder \(T\) with the following
-property. For each \(A\in\mathcal C\) of size \(n\), the algorithm
+\(E_\Sigma\) taking only the finite input structure. For each
+monadically stable class \(\mathcal C\) of such structures there exist
+a nowhere dense class \(\cD\) of finite simple graphs, a finite unary
+palette and a copying-free FO decoder \(T\) with the following property.
+For each \(A\in\mathcal C\) of size \(n\), the algorithm
 returns a marked graph \((H_A,\lambda_A)\) over this palette and a
 designated vertex for each element, with
 \[
@@ -182,34 +184,37 @@ of a prescribed preimage. The numerical bounds can be
 given by an oracle, and each computation uses only finitely many of
 its values.
 
-The same \(\cD\) works at every depth. The exponent depends on the
-arity bound alone. The palette, decoder and constants may depend on
-the class and vocabulary. A direct search with a class-dependent
+The encoder depends only on \(\Sigma\). For each input class \(\cC\)
+the same \(\cD\) works at every depth. The exponent depends on the
+arity bound alone. The host class, palette, decoder and constants may
+depend on the class and vocabulary. A direct search with a class-dependent
 exponent is analyzed separately in Section~\ref{sec:effective}.
 The prefix algorithm in Section~\ref{sec:A6} computes the same
 output up to vertex names. Propositions~\ref{prop:query}
-and~\ref{prop:list} show why an absolute exponent in \(n\) cannot
-cover all arities, even on elementary promises.
+and~\ref{prop:list} show why an absolute encoding exponent in \(n\)
+cannot cover all arities, even on elementary promises.
 
 \paragraph{Which orders suffice?}
 Write \(D(w,h)\) for \(w\) incomparable chains of \(h\) points each.
-Attach a nonempty private finite chain of arbitrary length to each
-vertex of a graph in a nowhere dense class. Theorem~\ref{thm:trees}
+Fix a nowhere dense base class containing a nonempty graph. Attach a
+nonempty private finite chain of arbitrary length to each vertex of
+each graph in the class. Theorem~\ref{thm:trees}
 shows that a hereditary family of tree orders suffices precisely
 when its height is unbounded and either it contains every \(D(w,h)\)
 or the base graphs admit jointly dependent linear orderings. For the
 class of all subcubic graphs the first alternative is necessary. For
-the class of graphs of maximum degree two, unbounded height suffices. The same criterion holds for a simple-graph
-encoding of the private orders.
+the class of graphs of maximum degree two, unbounded height suffices.
+The same criterion holds for a simple-graph encoding of the private orders.
 
-For binary vocabularies, Theorem~\ref{thm:linear} identifies the
-second alternative with bounded twin-width and constructs an ordered
-matching of bounded joint twin-width. Theorem~\ref{thm:reduct} changes
-the unordered reduct of a given dependent tree-ordered representation
-to a matching, even for arbitrary output arity. Its main issue is
-preserving dependence under arbitrary unary marks on new vertices.
-It starts with an existing order. In particular the subcubic example
-itself has a dependent representation by a tree-ordered matching.
+For binary vocabularies the second alternative is equivalent to
+bounded twin-width. Our proof of Theorem~\ref{thm:linear} constructs
+a copying-free decoder on ordered matchings. Theorem~\ref{thm:reduct}
+extends the sparse incidence reductions to a given jointly dependent
+tree-ordered representation with a monadically stable reduct, even
+when its Gaifman graphs are complete. The key step preserves joint
+dependence under arbitrary unary marks on the new vertices.
+In particular the subcubic example itself has a dependent
+representation by a tree-ordered matching.
 
 \paragraph{Version history.}
 Our graph version v1.0.0~\cite{pw1} proved the structural theorem for
@@ -219,9 +224,11 @@ Version v2.0.0~\cite{pw2} extended the proof to arbitrary finite
 arities, compared different pairs of varying positions and gave the
 encoder and compiler in Sections~\ref{sec:two}--\ref{sec:effective}.
 Version v2.0.1~\cite{pw201} records the literature comparisons and
-finite checks for that construction. The present version adds the
-class-independent exponent, model checking, sharp input query bounds
-and the results on orders.
+finite checks for that construction. Version v3.0.0~\cite{pw300}
+added the class-independent exponent, model checking, sharp input
+query bounds and the results on orders. Version v3.0.1 corrects the
+initialization in Section~\ref{sec:C3}, expands the comparisons and
+updates the finite checks.
 
 \paragraph{Graph representations.}
 For simple graphs the structural assertion answers the sparsification
@@ -262,13 +269,24 @@ The guarantee concerns genuine nowhere density and covers relational
 inputs of higher arity as well. We obtain no improvement on the
 graph running times in~\cite{dgp}.
 
+\paragraph{Model checking.}
 Grohe, Kreutzer and Siebertz~\cite{gks} established first-order
-model checking on nowhere dense graphs. Dreier, Eleftheriadis,
-M\"ahlmann, McCarty, Pilipczuk and Toru\'nczyk~\cite{focs} treated
-monadically stable graph classes. Here we give a direct graph
-evaluator for use inside the encoding algorithm. This allows
-the same time exponent for model checking and encoding at every
-fixed arity.
+model checking on nowhere dense graphs. For monadically stable graphs
+Dreier, Eleftheriadis, M\"ahlmann, McCarty, Pilipczuk and Toru\'nczyk
+give time \(O_{\cC,\varphi,\epsilon}(n^{5+\epsilon})\) for every
+\(\epsilon>0\)~\cite[Theorem~1]{focs}. For the larger family of
+monadically dependent graph classes, Dreier, M\"ahlmann and Toru\'nczyk
+give a uniform \(O_{\cC,\varphi,\epsilon}(n^{3+\epsilon})\) algorithm
+and explicitly extend it to binary structures~\cite[Theorem~1.1 and
+the following paragraph]{binarymc}.
+
+Theorem~\ref{thm:main} addresses arbitrary fixed arity under monadic
+stability. Its class-independent exponent \(a+14\) covers both
+model checking and the construction of almost-linear hosts in a
+genuinely nowhere dense class. Section~\ref{sec:A6} reuses one
+lower-arity encoding for the queries at each prefix.
+Section~\ref{sec:A7} makes the parameter dependence effective given
+ladder bounds. The earlier binary algorithms are faster in their setting.
 
 \paragraph{Logical background.}
 Stability theory relates the order property to the behavior of
@@ -620,6 +638,18 @@ splitting its internal paths between endpoints. This proves the last
 assertion as well.
 \end{proof}
 
+\paragraph{Tuple selection and neighborhood complexity.}
+Dreier, M\"ahlmann, McCarty, Pilipczuk and Toru\'nczyk prove almost
+linear neighborhood complexity for monadically dependent graph
+classes~\cite[Theorem~2]{neighborhoods}. In their proof of this bound,
+Duron, M\"ahlmann and Toru\'nczyk~\cite[Lemma~3.1 and proof of
+Theorem~1.1]{tuplecodes} use unary samples to select one coordinate
+at a time, losing a logarithmic factor per position. We use the same
+selection method. The lemma below abstracts the hypothesis to disjoint
+sets of definable codes. We realize every subgraph of the selected
+support graph and count support cliques by degeneracy. For ball traces
+we obtain the codes from the stability rank.
+
 \begin{lemma}[Counting by tuple codes]\label{lem:counting}
 In a monadically dependent class of structures, mark sets \(X,Y\) of
 individual points. Suppose a fixed FO relation assigns to each \(y\in Y\)
@@ -706,6 +736,14 @@ This proves the trace bound.
 
 \subsection{Evaluating FO on a nowhere dense class}\label{sec:A4}
 
+The use of low-crossing orders for neighborhood covers follows the
+approach of Dreier et al.~\cite[discussion of Theorems~14 and~16]{focs}.
+See also Dreier and Kuske~\cite{welzl} on computing Welzl orders and
+Dreier and Toru\'nczyk~\cite{locality} on rank-preserving locality.
+Here we need a deterministic evaluator that retains the radius budget
+of Section~\ref{sec:A2} through repeated deletions and accepts fresh
+query marks.
+
 \begin{proposition}[Graph evaluation]\label{prop:evaluate}
 For a fixed FO sentence or unary formula on a colored graph, there
 is a deterministic procedure computing the truth bit or all unary
@@ -723,16 +761,19 @@ tree edge, deactivate one endpoint and double the weights of separating
 balls. All balls continue to participate. Use a fixed enumeration for
 ties.
 
-With \(u\) active vertices, the minimum separating fraction of the total
-weight is \(O_\delta(u^{-1+\delta}\log(2u))\) for each \(0<\delta<1\).
-Indeed sample \(l=\lfloor u^{1-\delta}\rfloor\) balls independently by
-weight. For large \(u\) the number of distinct membership vectors is less
-than \(u\), by the trace bound for the sampled centers, symmetry of
-distance and a choice of \(\epsilon\) with \((1-\delta)(1+\epsilon)<1\).
-Repetitions do not increase this count. If every separating fraction
-exceeded \(3\log(u)/l\), then each pair would agree on the sample with
-probability at most \(u^{-3}\), a contradiction by summing. The same
-fraction bound holds for the bounded exceptional sizes.
+Fix \(0<\delta<1\). With \(u\) active vertices the minimum fraction of
+weight separating a pair is \(O_\delta(u^{-1+\delta}\log(2u))\).
+Sample \(l=\lfloor u^{1-\delta}\rfloor\) balls independently by weight.
+Choose \(\epsilon>0\) so that \((1-\delta)(1+\epsilon)<1\).
+By symmetry of distance the membership vectors are ball traces on
+the sampled centers. Repetitions add no new traces. The trace bound
+gives \(O_\epsilon(l^{1+\epsilon})\) vectors, fewer than \(u\) for
+large \(u\).
+
+Some pair must therefore agree on the sample. If every separating
+fraction exceeded \(3\log(u)/l\), each pair would agree with probability
+at most \(u^{-3}\). Summing over pairs gives a contradiction. Enlarging
+the constant covers the remaining small values of \(u\).
 
 Each step multiplies the total weight by one plus this minimum fraction.
 Thus its final logarithm is \(O_\delta(m^\delta\log(2m))\), which bounds
@@ -1196,13 +1237,16 @@ class membership algorithm is essential for obtaining ladder bounds
 
 \subsection{Input access and the dependence on arity}\label{sec:A8}
 
-The absolute exponent \(8\) in dense input length uses \(a+14\le8a\)
-for \(a\ge2\). The following bounds concern deterministic exact
+The exponent \(8\) in input length \(L\) uses a dense table of
+\emph{actual} maximum arity \(a\ge2\). Then \(L\ge n^a\) and
+\(a+14\le8a\). An arity upper bound alone gives no such length
+guarantee. The following bounds concern deterministic exact
 encoders returning explicit marked hosts for a prescribed decoder.
 The decoder may recover the structure up to isomorphism. In
 particular, a change to a nonisomorphic structure must change the
-marked output. The bounds count probes to the input, without
-charging for computation between probes.
+marked output. The lower bounds apply to any fixed decoder. For each
+promise we give an encoding and decoder attaining the bound. We
+count input probes only, with computation between probes free.
 
 \begin{proposition}[Dense bits, including diagonals]\label{prop:query}
 For one \(k\)-ary relation, \(k\ge2\), promised to be empty or
@@ -1226,8 +1270,11 @@ tuples gives \(n(n-1)\cdots(n-k+1)\) for \(n\ge k\).
 \end{proof}
 
 \begin{proposition}[Unindexed lists in arbitrary order]\label{prop:list}
+The list oracle gives \(n,k\) and the tuple count \(m\). A probe at
+a position returns the whole tuple there. No other information, such
+as byte offsets or total serialized length, is available.
 For \(k\ge2\) and \(n\ge4\) there is a monadically stable promise
-with duplicate-free lists of equal length
+with duplicate-free lists of the same tuple count
 \[
              m=\lfloor n/2\rfloor n^{k-1}
 \]
@@ -1245,8 +1292,9 @@ of the two exceptional tuples defines the relation. This proves
 monadic stability as before.
 
 On the baseline, replace the tuple at any uninspected list position
-by a tuple starting outside \(S\). Length and all probed answers
-are unchanged. Every first-coordinate fiber originally had size
+by a tuple starting outside \(S\). This preserves \(m\) and all probed
+answers. Unpadded binary encodings may differ in byte length.
+Every first-coordinate fiber originally had size
 zero or \(n^{k-1}\). The perturbed list has an intermediate fiber
 size, so the structures are nonisomorphic. Conversely, after reading
 the list once, recover \(S\) by testing whether each fiber has
@@ -1255,10 +1303,11 @@ strictly more than \(n^{k-1}/2\) members. This works since
 deletion and insertion and gives the required marks.
 \end{proof}
 
-Thus neither input model admits an absolute exponent in \(n\) over
-all arities. The list example uses dense lists. It leaves open faster
-bounds for short lists or in actual input length. Neither argument
-shows that the additive \(14\) is optimal.
+These worst-case probe counts exclude an absolute exponent in \(n\)
+for such encoders over all arities. The list example uses dense lists
+and leaves open faster bounds for short lists. Neither argument gives
+an FO model-checking lower bound or proves optimality of the additive
+\(14\) or of the exponent \(8\) in dense input length.
 
 \clearpage
 \section{Tree orders and private chains}\label{sec:B}
@@ -1362,7 +1411,11 @@ threshold.
 
 A graph class is weakly sparse if some \(K_{s,s}\) is excluded as a
 subgraph. A weakly sparse monadically dependent class is nowhere dense.
-Here is a finite proof.
+This is the graph case of Przybyszewski and Toru\'nczyk~\cite[Theorem~10]{pt}.
+Their result also applies to weakly sparse Gaifman graphs after
+forgetting the order in Section~\ref{sec:D5}. We give the finite
+argument here. The issue specific to Theorem~\ref{thm:trees} is
+which hereditary families of orders suffice for the private chains.
 
 If there are arbitrarily large clique minors of a fixed depth, use their
 centers as in Theorem~\ref{thm:joint} to obtain paths of bounded length
@@ -1774,16 +1827,40 @@ prescribed reduct or host vocabulary.
 
 A matching is a graph of maximum degree one, allowing isolates. Here and
 throughout, a host class has a fixed finite vocabulary, which need not be
-binary in (4). The connection between ordered dependence and bounded
-twin-width is central to the ordered matrix theorem of Bonnet, Giocanti,
-Ossona de Mendez, Simon, Thomass\'e and Toru\'nczyk~\cite{tww}.
+binary in (4). The equivalence of (1) and (2) is known from the ordered
+matrix theorem of Bonnet, Giocanti, Ossona de Mendez, Simon, Thomass\'e
+and Toru\'nczyk~\cite{tww}, as recorded by Buffi\`ere, Lin and Ossona
+de Mendez~\cite[Theorem~1.1]{reducts}. Condition (2) gives (4) by the
+identity, and (4) gives (2) by ordering the output by tag and origin.
 Buffi\`ere and Ossona de Mendez~\cite[Section~7]{bom} note the bounded
 twin-width case of their conjecture, referring to Gajarsk\'y, Pilipczuk
-and Toru\'nczyk~\cite{gpt}. We give the matrix and contraction arguments,
-including a direct ordered matching construction. The count in
-Section~\ref{sec:B5} and the block estimate below use the method of
-Marcus and Tardos~\cite{mt}.
+and Toru\'nczyk~\cite{gpt}.
 
+\paragraph{From permutations to ordered matchings.}
+The cover in (3) already follows from the permutation representation
+of Bonnet, Ne\v{s}et\v{r}il, Ossona de Mendez, Siebertz and
+Thomass\'e~\cite[Theorem~7.2]{permutations}. Under (1) a fixed
+transduction suffices on a proper permutation class with witnesses of
+linear size. Such permutations have bounded twin-width. Regard each
+permutation as a set with two linear orders. Concatenate two copies,
+each in its own order, and match equal origins across the cut. Mark
+the first side. On that side the first order is inherited and the
+second is read by comparing mates.
+
+Follow a width-\(d\) contraction of the permutation in both copies,
+performing each left merger just before its right counterpart. Each
+side has at most \(d\) red neighbors per part internally. Across the
+cut the order is constant, and matching edges reach only the opposite
+part with the same origins, or at most two parts between paired mergers.
+Thus the joint width is at most \(d+2\), including the final merger
+of the sides. Composing the two recoveries gives (3). Unary marks
+can carry the extra bits, with an isolated marker for empty inputs
+if needed. This matching reduction is a consequence of the permutation
+theorem. Our contribution here is a direct construction of a matching
+word with copying-free decoding and an explicit contraction bound.
+
+The proof below is self-contained. The count in Section~\ref{sec:B5}
+and the block estimate below use the method of Marcus and Tardos~\cite{mt}.
 Sections~\ref{sec:C1}--\ref{sec:C3} prove the implication from (2)
 to (1). Section~\ref{sec:C4} constructs the matching in (3) from a
 contraction sequence. Section~\ref{sec:C5} proves (3) implies (4)
@@ -1859,14 +1936,27 @@ by common incidence. The empty graph uses an empty domain. This is a
 fixed transduction and contradicts dependence. The rich grid exclusion
 follows.
 
+Now let \(s\) bound the number of complete entry colors, including
+all binary bits used for richness in both directions, in particular
+the order bits. Fix
+\[
+                 k'=\max\{k,s+1\}.
+\]
+Every \(k'\)-rich rectangle is \(k\)-rich, so the same grid order
+\(t\) is excluded. Throughout Sections~\ref{sec:C2} and~\ref{sec:C3}
+richness is measured at \(k'\). Against any union of column parts a
+singleton row has just one row word and at most \(s\) column words.
+Thus no such union is rich against a singleton.
+
 \subsection{A bound that remains valid when columns coalesce}\label{sec:C2}
 
-Fix \(k,t\) from Section~\ref{sec:C1}. Take any division into at most
+With \(k',t\) fixed, take any division into at most
 \(n\) consecutive row intervals and at most \(n\) consecutive column
 intervals. For a row interval \(I\) let \(w(I)\) be the largest size of a
 family of pairwise disjoint intervals of \emph{whole column parts} each
-making a rich rectangle with \(I\). Each witness is a consecutive union
-of column parts. Coalescing columns never increases \(w(I)\). We prove
+making a \(k'\)-rich rectangle with \(I\). Each witness is a consecutive
+union of column parts. Coalescing columns never increases \(w(I)\),
+since each new union was already available before coalescence. We prove
 that for a fixed constant \(C\)
 \begin{equation}\label{eq:weight}
   \sum_I w(I)\le Cn.
@@ -1880,11 +1970,11 @@ columns.
 
 Let \(f(n)\) denote the supremum of the sum in \eqref{eq:weight} over the
 allowed matrices and divisions. Take \(n\) a power of a fixed integer
-\(s>2(t-1)\), with \(s\ge2\). Group successive parts in groups of \(s\)
+\(b>2(t-1)\). Group successive parts in groups of \(b\)
 on each axis, allowing a shorter last group. Fix maximizing witness
 families for the fine rows. The witnesses contained in one coarse column
-force a rich coarse cell. Per such cell there are at most \(s^2\) of them
-by disjointness in each fine row. Their total is \(O_{s,t}(n)\).
+force a rich coarse cell. Per such cell there are at most \(b^2\) of them
+by disjointness in each fine row. Their total is \(O_{b,t}(n)\).
 
 Enlarge each remaining witness to all coarse columns it meets. It spans
 at least two coarse columns. For a fixed fine row at most two enlarged
@@ -1896,11 +1986,12 @@ against \(I'\).
 
 Scan the coarse columns from left to right, ending a chunk as soon as it
 wholly contains enlarged witnesses of \(t\) distinct labels. Restart
-after it and keep any unfinished tail. There are at most \((t-1)\binom
-st\) finished chunks. Otherwise \(t\) disjoint chunks contain witnesses
-from the same \(t\) fine rows, a rich grid. At each final column of a
-finished chunk discard all enlarged witnesses meeting that column. This
-costs at most \(2s\) per finished chunk. All remaining witnesses are
+after it and keep any unfinished tail. There are at most
+\((t-1)\binom{b}{t}\) finished chunks. Otherwise \(t\) disjoint chunks
+contain witnesses from the same \(t\) fine rows, a rich grid. At the
+final column of each finished chunk discard all enlarged witnesses
+meeting that column. This
+costs at most \(2b\) per finished chunk. All remaining witnesses are
 contained in the gaps between discarded columns, including the initial
 and final gaps. In each gap they come from at most \(t-1\) labels by the
 stopping rule. At most \(2(t-1)\) of them therefore contain any given
@@ -1912,32 +2003,34 @@ intervals still meeting the new one contain its starting position. This
 works across all gaps. Each color count is at most the coarse value
 \(w(I')\). Consequently
 \[
-  f(n)\le 2(t-1)f(n/s)+O_{s,t}(n).
+  f(n)\le 2(t-1)f(n/b)+O_{b,t}(n).
 \]
 Since \(f(1)\le1\), the geometric sum after division by \(n\) proves
-\eqref{eq:weight} on powers of \(s\), and rounding up proves it in
+\eqref{eq:weight} on powers of \(b\), and rounding up proves it in
 general.
 
 \subsection{Contraction of the ordered matrix}\label{sec:C3}
 
-Use the same interval partition on both axes. Initially use singletons.
+Use the same interval partition on both axes. Initially all parts are
+singletons, so every row cost is zero by \(k'>s\), even for witnesses
+spanning several column parts.
 Whenever there are \(n\ge2\) parts, group the first two, the next two and
 so on as candidate unions on the row axis alone, retaining a possible
 last singleton. By \eqref{eq:weight} some two-part candidate has
 \(w\le3C\) against the old columns, since \(\lfloor n/2\rfloor\ge n/3\).
-Merge that pair on both axes. The other row costs cannot increase, and
-the new one meets the same bound. Starting costs are zero for \(k\ge2\).
-Thus throughout we have \(w\le D=\lceil3C\rceil\).
+Merge that pair on both axes. Coalescing the columns preserves the
+bound \(3C\) for the new row and cannot increase any untouched row's
+cost. Thus by induction \(w\le D=\lceil3C\rceil\) throughout.
 
 For every interval part \(I\), partition its elements by equality of
 their row words on \emph{all individual column parts whose cell with
 \(I\) is not rich}. The number of classes in \(I\) is at most
-\(K=k^{2D+1}\). In fact scan the column parts, stopping whenever the
+\(K=(k')^{2D+1}\). In fact scan the column parts, stopping whenever the
 current consecutive union first becomes rich, and restart after that
 part. There are at most \(D\) stops. Each stretch before a stop, and the
-final tail, has fewer than \(k\) distinct rows if nonempty. Each stopping
-part itself is either ignored or has fewer than \(k\) row words. This
-gives at most \(2D+1\) factors.
+final tail, has fewer than \(k'\) distinct row words if nonempty. Each
+stopping part itself is either ignored or has fewer than \(k'\) row
+words. Multiplying these at most \(2D+1\) bounds gives \(K\).
 
 These refined partitions coarsen monotonically. Any new nonrich rectangle
 was nonrich on every old subrectangle, so two previously equivalent rows
@@ -2133,11 +2226,44 @@ monadic dependence of the outputs. The missing direction of the general
 tree-order question is to deduce one of these conditions from monadic
 dependence of the outputs alone.
 
-The main point is that one can add the vertices of the stable encoding
-while keeping the order on the original real elements. The old graph
-alone being stable does not settle the effect of arbitrary marks on the
-new vertices in the joint language. We give the needed extension
-argument. The use of finite satisfiability here is related to the
+\paragraph{What ordered incidence already gives.}
+For tree-ordered structures with weakly sparse unordered Gaifman
+graphs, Buffi\`ere, Lin, Ne\v{s}et\v{r}il, Ossona de Mendez and
+Siebertz~\cite[Theorem~1.2]{incidence} prove that joint monadic
+dependence is equivalent to joint dependence of the tree-ordered
+Gaifman graphs and likewise of the tree-ordered incidence graphs.
+One may adjoin a temporary root as in Section~\ref{sec:B}. Apply
+ordered incidence twice. Each incidence graph remains weakly sparse
+since the tuple side has bounded degree. The second graph recovers
+the initial structure with its order by marking symbols and argument
+roles on the tuple and incidence points~\cite[Definition~7.4 and
+Lemma~7.5]{incidence}. A repeated argument can carry several role
+marks on one incidence. After forgetting the order the second graph
+is nowhere dense by the implication in Section~\ref{sec:B1}. This
+already yields (2) from the weakly sparse hypothesis of
+Section~\ref{sec:D5}.
+
+The matching reduction from (2) also follows. For a simple graph the
+first incidence step adds an edge point per edge, the second a point
+for each incidence of an endpoint with that edge. In the second graph
+retain the old vertices and these last points. Using the intermediate
+edge points, match the two incidences of each edge. Keep the order
+on the old vertices, omit the temporary root and place each incidence
+as a new leaf immediately above its endpoint. These are FO tests with
+marks for the stages, so joint dependence passes to the resulting
+ordered matching.
+The leaves recover the edges as in Section~\ref{sec:D4}.
+
+\paragraph{Extension to stable reducts.}
+The step from (1) to (2) must also handle stable reducts with complete
+Gaifman graphs, as in Proposition~\ref{prop:gaifman}. Here the sparse
+incidence hypothesis can fail. Lemma~\ref{lem:extension} lets us add
+the allowed sorts of the stable encoding while retaining the given
+order on the original elements and joint dependence under arbitrary
+unary marks on the new points. We prove this directly and give
+independent proofs of the sparse reductions in
+Sections~\ref{sec:D4} and~\ref{sec:D5}.
+The use of finite satisfiability here is related to the
 dichotomy of Braunfeld and Laskowski~\cite{bl,blcorr}. We include the
 details, in particular for interpreted points and marks that exist only
 on the finite inputs.
@@ -5019,8 +5145,8 @@ precisely what contradicts the density bound for fixed templates.
 \addcontentsline{toc}{section}{Scope of the finite checks}
 The companion program \texttt{verify.py} runs 25 groups of finite
 checks using only the Python standard library. The printed labels
-refer to the sections above. The counts measure instances of the
-specified tests. Run with assertions enabled.
+refer to the sections above. The output reports instance counts,
+ranks and minor orders. Run with assertions enabled.
 \begin{verbatim}
 OMP_NUM_THREADS=1 python3 -IB -W error verify.py
 \end{verbatim}
@@ -5042,19 +5168,27 @@ Tests for Section~\ref{sec:B} recover graphs by selecting cells and
 directed entries, compare branching against exhaustive minimal hitting
 sets, enumerate increasing parent arrays on one through six points
 and check both fiber constructions and selection of distinct codes.
-The permutation test runs through order six. The program checks
-the monotonicity of refinements and the construction and contraction
-of matching words for every graph and pairwise merger history on
-four vertices and some directed examples. This includes declarations
-whose partners are still singleton positions.
+The permutation test uses prepared tables after thinning through
+order six. On every four-vertex graph the program compares greedy
+costs with interval optimization, bounds refinement sizes and checks
+coarsening under adjacent mergers. In seven ordered stars with isolates
+on \(0,\ldots,2m\), vertex zero sees exactly the odd vertices.
+Including both order directions gives five colors. The center costs
+\(m\) at threshold two and every singleton costs zero at six.
+The matching word tests cover all merger histories on every four-vertex
+graph and on selected directed examples. They check decoding and
+contraction, including partners still at singleton positions.
 
 Further tests check the partite power for a pair of slots, every
 completion of the three fixed bits in the nine-entry comparison
 table and cancellation by a reference row. They construct the leaf
-matching for every graph and increasing tree order on four vertices,
-and test incidence queries with repeated coordinates. Input probes
-and list perturbations are checked on four and five elements at
-arities two through four. The initial-segment tests reach depth eight.
+matching for every graph and increasing tree order on four vertices.
+Port tables recover all ternary relations on two points, including
+repetitions. On four and five elements at arities two through four,
+the program checks singleton tuple encodings and the fiber counts
+and majority recovery of \(S\) under every permitted list replacement
+for a fixed \(S\). The initial-segment tests check median splits
+through depth eight and compute exact ranks through depth four.
 
 \paragraph{Structural encoding.}
 
@@ -5062,26 +5196,31 @@ The program checks finite instances of
 the support partition and majority inequalities. For the two group
 profiles in each role of Example~\ref{ex:ternary} it compares every
 possible last promotion at each subset of roles and computes the
-exact decision-tree ranks of the resulting tables. For a four-argument
-relation it checks that changing one member of a group list preserves
-the profile. The component tests include examples satisfying and
-violating the contact hypotheses. Their counts concern conditional
-intersection tests on small graphs. Equal base neighborhoods alone
-do not certify a component swap or prove agreement.
+exact decision-tree ranks of the resulting tables. A separate
+four-argument test uses \(R((g,u),h,v,w)\) given by \(g=h\) and
+\(u+v+w\ne0\) modulo \(17\), with two group labels. For both full
+group lists and every replacement of one member by an outsider
+(\(580\) lists in all), the program checks distinctness, at most two
+minority votes per test and agreement with the original majority
+profile. The component tests check conditional intersection claims
+on small graphs, using equal boundaries to select candidate copies.
+Equal boundaries alone do not certify a swap or prove agreement.
 
-The program checks the exhibited branch sets from
-Propositions~\ref{prop:incidence} and~\ref{prop:forests}, evaluates
-the path condition for shallow minors on small graphs and checks
-the Gaifman graph and recovered partition in a finite instance of
-Proposition~\ref{prop:gaifman}.
+For the two explicit order-nine minor models from
+Propositions~\ref{prop:incidence} and~\ref{prop:forests}, the program
+checks disjointness, internal reachability from the given centers
+within radii one and two respectively, and contact between every
+pair of branches. It also checks the complete Gaifman graph and
+recovered partition on twenty points in Proposition~\ref{prop:gaifman}.
 
 Further tests decode ordered four-argument queries, including
 repeated entries, and check diagonal predicates, nullary marks and
-the empty case. Varying marks on one host tests the simple graph
-convention on all binary relations on three elements.
+the empty case. Varying the left marks on one host tests the final
+irreflexive symmetric edge formula on all \(512\) binary relations
+on three elements. Exactly the eight simple graphs are preserved.
 On all ternary tables on a two-element universe
 the program selects from three specified descriptions and recovers
-the true tuples through graph projections. 
+the true tuples through graph projections.
 The program implements finite examples and identities. The general
 encoder, FO compilation, elementary extensions, thinning arguments
 and asymptotic estimates require the mathematical proofs above.
@@ -5108,6 +5247,12 @@ St\'ephan Thomass\'e and Szymon Toru\'nczyk.
 ordered graphs and matrices}.
 In \emph{STOC 2022}, 924--937. ACM, 2022.
 Full version \href{https://arxiv.org/abs/2102.03117}{arXiv:2102.03117}.
+
+\bibitem{permutations}
+\'Edouard Bonnet, Jaroslav Ne\v{s}et\v{r}il, Patrice Ossona de Mendez,
+Sebastian Siebertz and St\'ephan Thomass\'e.
+\href{https://doi.org/10.46298/lmcs-20(3:4)2024}{Twin-width and permutations}.
+\emph{Logical Methods in Computer Science} 20(3), article 4, 2024.
 
 \bibitem{bdep}
 Samuel Braunfeld, Anuj Dawar, Ioannis Eleftheriadis and Aris Papadopoulos.
@@ -5136,12 +5281,26 @@ and a characterization of stable hereditary classes of graphs}.
 \emph{European Journal of Combinatorics} 129, article 104130, 2025.
 Full version \href{https://arxiv.org/abs/2209.11229}{arXiv:2209.11229}.
 
+\bibitem{incidence}
+Hector Buffi\`ere, Yuquan Lin, Jaroslav Ne\v{s}et\v{r}il, Patrice
+Ossona de Mendez and Sebastian Siebertz.
+Characterizations of monadically dependent tree-ordered weakly
+sparse structures.
+\href{https://arxiv.org/abs/2601.16039v2}{arXiv:2601.16039v2},
+January 23, 2026.
+
+\bibitem{reducts}
+Hector Buffi\`ere, Yuquan Lin and Patrice Ossona de Mendez.
+Monadic dependence from reducts, and applications to twin-width of
+oriented graphs.
+\href{https://arxiv.org/abs/2606.18934v1}{arXiv:2606.18934v1},
+June 17, 2026.
+
 \bibitem{bom}
 Hector Buffi\`ere and Patrice Ossona de Mendez.
-\href{https://arxiv.org/abs/2505.00594v2}{Decomposing graphs into
-stable and ordered parts}.
+Decomposing graphs into stable and ordered parts.
 Preprint, \href{https://arxiv.org/abs/2505.00594v2}{arXiv:2505.00594v2},
-2025.
+December 31, 2025. Section and conjecture numbers refer to this version.
 
 \bibitem{focs}
 J. Dreier, I. Eleftheriadis, N. M\"ahlmann, R. McCarty,
@@ -5149,20 +5308,56 @@ M. Pilipczuk and S. Toru\'nczyk.
 \href{https://doi.org/10.1109/FOCS61266.2024.00012}{First-order
 model checking on monadically stable graph classes}.
 In \emph{FOCS 2024}, 21--30. IEEE, 2024.
+Full version \href{https://arxiv.org/abs/2311.18740v1}{arXiv:2311.18740v1}
+for theorem numbering.
 
 \bibitem{dgp}
 Jan Dreier, Jakub Gajarsk\'{y} and Micha{\l} Pilipczuk.
 \href{https://doi.org/10.1145/3798129.3800829}{Efficient reversal of
 transductions of sparse graph classes}.
 In \emph{Proceedings of the ACM Symposium on Theory of Computing
-(STOC)}, 2026. Full version
+(STOC)}, 1180--1191. ACM, 2026. Full version
 \href{https://arxiv.org/abs/2601.14906}{arXiv:2601.14906}.
+
+\bibitem{welzl}
+Jan Dreier and Clemens Kuske.
+Near-linear time computation of Welzl orders on graphs with linear
+neighborhood complexity.
+\href{https://arxiv.org/abs/2602.14625v2}{arXiv:2602.14625v2},
+October 12, 2026.
+
+\bibitem{neighborhoods}
+Jan Dreier, Nikolas M\"ahlmann, Rose McCarty, Micha{\l} Pilipczuk
+and Szymon Toru\'nczyk.
+Neighborhood complexity and radius-1 merge-width in monadically
+dependent graph classes.
+\href{https://arxiv.org/abs/2607.10941v1}{arXiv:2607.10941v1},
+July 12, 2026.
 
 \bibitem{dmst}
 Jan Dreier, Nikolas M\"ahlmann, Sebastian Siebertz and Szymon Toru\'nczyk.
 \href{https://doi.org/10.4230/LIPIcs.ICALP.2023.125}{Indiscernibles
 and flatness in monadically stable and monadically NIP classes}.
 In \emph{ICALP 2023}, LIPIcs 261, article 125, 2023.
+
+\bibitem{binarymc}
+Jan Dreier, Nikolas M\"ahlmann and Szymon Toru\'nczyk.
+First-order model checking on monadically dependent graph classes.
+\href{https://arxiv.org/abs/2611.08143v2}{arXiv:2611.08143v2},
+December 18, 2026.
+
+\bibitem{locality}
+Jan Dreier and Szymon Toru\'nczyk.
+A rank-preserving locality theorem.
+\href{https://arxiv.org/abs/2606.23180v1}{arXiv:2606.23180v1},
+June 22, 2026.
+
+\bibitem{tuplecodes}
+Julien Duron, Nikolas M\"ahlmann and Szymon Toru\'nczyk.
+Almost linear neighborhood complexity in monadically dependent
+classes, via UDTFS.
+\href{https://arxiv.org/abs/2612.26832v1}{arXiv:2612.26832v1},
+December 16, 2026.
 
 \bibitem{gpt}
 Jakub Gajarsk\'y, Micha{\l} Pilipczuk and Szymon Toru\'nczyk.
@@ -5235,10 +5430,20 @@ Sparsification of Monadically Stable Relational Structures by
 First-Order Transductions}.
 Zenodo, v2.0.1, 2026.
 
+\bibitem{pw300}
+Qian Peng and Peiwei Wu.
+\href{https://doi.org/10.5281/zenodo.25786953}{Class-Independent Polynomial
+Sparsification of Monadically Stable Relational Structures and
+Tree-Order Obstructions}.
+Zenodo preprint, v3.0.0, 2026.
+
 \bibitem{pt}
 Wojciech Przybyszewski and Szymon Toru\'nczyk.
-\href{https://arxiv.org/abs/2505.16745}{Flipping and Forking}.
-Preprint, arXiv:2505.16745, 2025.
+\href{https://doi.org/10.1109/LICS65433.2025.00070}{Flipping and Forking}.
+In \emph{LICS 2025}, 856--869. IEEE, 2025.
+Theorems~10, 16 and~19 refer to the full version
+\href{https://arxiv.org/abs/2505.16745v1}{arXiv:2505.16745v1},
+May 22, 2025.
 
 \bibitem{shelah}
 Saharon Shelah.

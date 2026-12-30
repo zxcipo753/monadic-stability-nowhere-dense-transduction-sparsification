@@ -117,6 +117,34 @@ def check_ternary_profiles():
     return tests, ranks[0], ranks[7]
 
 
+def check_four_ary_profiles():
+    # R((g,u), h, v, w) tests group agreement and a nonzero residue sum.
+    k, limit = 17, 2
+    groups = [[(g, u) for u in range(k)] for g in range(2)]
+    tests = list(product(range(2), range(k), range(k)))
+
+    def profile(rows):
+        assert len(set(rows)) == len(rows) == k
+        majority = []
+        for h, v, w in tests:
+            votes = sum(g == h and (u + v + w) % k != 0 for g, u in rows)
+            assert min(votes, k - votes) <= limit
+            majority.append(2 * votes > k)
+        return majority
+
+    checked = 0
+    for g, rows in enumerate(groups):
+        original = profile(rows)
+        assert original == [h == g for h, v, w in tests]
+        checked += 1
+        for i, outsider in product(range(k), groups[1 - g]):
+            changed = rows[:i] + [outsider] + rows[i+1:]
+            assert profile(changed) == original
+            checked += 1
+    assert checked == 2 * (1 + k*k)
+    return checked
+
+
 def components(adj, base):
     """Components off a base and their entire neighborhoods in that base."""
     unseen = set(adj) - base
@@ -331,6 +359,33 @@ def check_graph_decoder():
         assert not ids and empty == {0: set()}
         assert bool(marks.get(("flag", "yes"))) == flag
     return count
+
+
+def check_simple_graph_output():
+    # Fix a separate tagged walk x--L--R--y for each ordered pair.
+    points = range(3)
+    pairs = list(product(points, repeat=2))
+    left = {pair: 3 + 2*i for i, pair in enumerate(pairs)}
+    edges = []
+    for (x, y), u in left.items():
+        edges.extend(((x, u), (u, u+1), (u+1, y)))
+    graph = simple_graph(3 + 2*len(pairs), edges)
+    tags = {("R", "edge"): {u+1 for u in left.values()}}
+    checked = preserved = 0
+    for relation in subsets(pairs):
+        tags["L", "edge"] = {left[pair] for pair in relation}
+        decoded = {(x, y) for x, y in pairs
+                   if read_predicate(graph, tags, "edge", x, y)}
+        assert decoded == relation
+        output = {(x, y) for x, y in pairs
+                  if x != y and (x, y) in decoded and (y, x) in decoded}
+        expected = simple_graph(3, [(x, y) for x, y in combinations(points, 2)
+                                    if {(x, y), (y, x)} <= relation])
+        assert output == {(x, y) for x in points for y in expected[x]}
+        preserved += output == relation
+        checked += 1
+    assert (checked, preserved) == (512, 8)
+    return checked, preserved
 
 
 def check_gaifman_loss():
@@ -947,42 +1002,61 @@ def partitions_of_order(n):
         yield [tuple(range(i, j)) for i, j in zip(bounds, bounds[1:])]
 
 
+def rich(color, rows, cols, k):
+    row_words = {tuple(color[r, c] for c in cols) for r in rows}
+    col_words = {tuple(color[r, c] for r in rows) for c in cols}
+    return max(len(row_words), len(col_words)) >= k
+
+
+def row_cost(color, rows, parts, k):
+    """Maximum number of disjoint rich intervals of whole column parts."""
+    best = [0]
+    for j in range(1, len(parts) + 1):
+        val = best[-1]
+        for i in range(j):
+            union = sum(parts[i:j], ())
+            val = max(val, best[i] + int(rich(color, rows, union, k)))
+        best.append(val)
+    return best[-1]
+
+
+def check_star_on_odds():
+    # A singleton can see different column words on each consecutive pair.
+    sizes = (1, 2, 3, 4, 5, 8, 12)
+    for m in sizes:
+        n = 2*m + 1
+        graph = simple_graph(n, [(0, i) for i in range(1, n, 2)])
+        color = {(i, j): (j in graph[i], i in graph[j], i < j, j < i)
+                 for i, j in product(graph, repeat=2)}
+        parts = [(i,) for i in range(n)]
+        s = len(set(color.values()))
+        k = 2
+        k_prime = max(k, s + 1)
+        assert s == 5 and k_prime > s
+        assert row_cost(color, (0,), parts, k) == m > 0
+        assert all(row_cost(color, row, parts, k_prime) == 0 for row in parts)
+    return len(sizes)
+
+
 def check_refinements():
     tested = changes = 0
     for graph in all_graphs(4):
         color = {(i, j): j in graph[i] for i, j in product(graph, repeat=2)}
         for k in (2, 3, 4):
-            def words(rows, cols):
-                return {tuple(color[r, c] for c in cols) for r in rows}
-
-            def rich(a, b):
-                return max(len(words(a, b)), len(words(b, a))) >= k
-
-            def cost(a, parts):
-                # Independent dynamic programming optimum over disjoint unions.
-                best = [0]
-                for j in range(1, len(parts)+1):
-                    val = best[-1]
-                    for i in range(j):
-                        union = sum(parts[i:j], ())
-                        val = max(val, best[i] + int(rich(a, union)))
-                    best.append(val)
-                return best[-1]
-
             def refine(parts):
                 classes = []
                 for a in parts:
-                    good = sum([b for b in parts if not rich(a, b)], ())
+                    good = sum([b for b in parts if not rich(color, a, b, k)], ())
                     by_word = {}
                     for r in a:
                         by_word.setdefault(tuple(color[r, c] for c in good), []).append(r)
                     greedy, union = 0, ()
                     for b in parts:
                         union += b
-                        if rich(a, union):
+                        if rich(color, a, union, k):
                             greedy += 1
                             union = ()
-                    assert greedy == cost(a, parts)
+                    assert greedy == row_cost(color, a, parts, k)
                     assert len(by_word) <= k**(2*greedy+1)
                     classes.extend(tuple(group) for group in by_word.values())
                 red = red_graph(classes, color)
@@ -990,7 +1064,7 @@ def check_refinements():
                 for v in classes:
                     for w in red[v]:
                         a, b = owner[v[0]], owner[w[0]]
-                        assert a == b or rich(a, b)
+                        assert a == b or rich(color, a, b, k)
                 return classes
 
             for parts in partitions_of_order(len(graph)):
@@ -999,7 +1073,8 @@ def check_refinements():
                     merged = parts[:i] + [parts[i] + parts[i+1]] + parts[i+2:]
                     new = refine(merged)
                     assert all(any(set(c) <= set(d) for d in new) for c in old)
-                    assert all(cost(a, merged) <= cost(a, parts) for a in merged)
+                    assert all(row_cost(color, a, merged, k) <= row_cost(color, a, parts, k)
+                               for a in merged)
                     changes += 1
                 tested += 1
     return tested, changes
@@ -1368,7 +1443,8 @@ def main():
     print("B3 increasing forests and core decompositions", check_tree_reducts())
     print("B4 graphs, fiber points and greedy selections", check_fibers())
     print("C1 permutations", check_permutation_selectors())
-    print("C2/C3 refined divisions and mergers", check_refinements())
+    print("C2/C3 refined divisions and mergers", check_refinements(),
+          "star-on-odds sizes", check_star_on_odds())
     print("C4 contraction words, queries, early partners", check_words())
     print("D1 induced power entries", check_partite_power())
     print("D2 guard tests and reference-row matrices", check_directional_patterns())
@@ -1376,10 +1452,12 @@ def main():
     print("D5 incidence, dense positions, list perturbations", check_incidence_and_limits())
     print("initial-segment examples", check_rank_and_height_examples())
     print("S support partitions and majority counts", check_support_and_majorities())
-    print("S ternary profile tests and ranks", check_ternary_profiles())
+    print("S ternary profile tests and ranks", check_ternary_profiles(),
+          "four-argument lists", check_four_ary_profiles())
     print("S component contact cases", check_contacts())
     print("S orders of both exhibited minors", check_minor_examples())
-    print("S ordered four-argument queries", check_graph_decoder())
+    print("S ordered four-argument queries", check_graph_decoder(),
+          "binary relations, simple graphs preserved", check_simple_graph_output())
     print("S pairs of the complete Gaifman graph", check_gaifman_loss())
     print("S ternary tables by first passing description", check_local_search())
     print("All finite checks passed.")
