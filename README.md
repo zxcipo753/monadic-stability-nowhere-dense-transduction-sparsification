@@ -2,7 +2,7 @@
 
 [Qian Peng](mailto:qianpeng@student.unimelb.edu.au) (sole corresponding author) and Peiwei Wu
 
-December 30, 2026 · [Repository](https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification) · [Zenodo Concept DOI 10.5281/zenodo.25781700](https://doi.org/10.5281/zenodo.25781700)
+December 30, 2026 · [Repository](https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification) · [Archived mathematical text](https://doi.org/10.5281/zenodo.25792318) · [Zenodo Concept DOI 10.5281/zenodo.25781700](https://doi.org/10.5281/zenodo.25781700)
 
 [Read the manuscript](main.tex) · [Finite checks](#finite-checks) · [Citation metadata](CITATION.cff)
 
@@ -93,7 +93,9 @@ closure under induced suborders.
   for relational reducts with weakly sparse Gaifman graphs. The
   [ordered incidence theorem](https://arxiv.org/abs/2601.16039v2) already
   gives the sparse reductions. Section D extends them to stable reducts
-  even when the Gaifman graphs are complete.
+  even when the Gaifman graphs are complete. Sections D2–D5 also give
+  a direct proof of the reductions using finite satisfiability and the
+  marking lemma.
 
 **Scope.** [Ossona de Mendez, Conjecture 4.3](https://doi.org/10.4230/LIPIcs.STACS.2021.2)
 asks for tree-ordered graph hosts with monadically stable graph reducts.
@@ -106,13 +108,29 @@ dependent graph class has such a representation remains unresolved
 here. The subcubic obstruction in Theorem B itself admits a cover by
 a tree-ordered matching.
 
+## Partial Lean 4 formalization
+
+The separate Stage-1 archive `SparseFO-lean4-stage1-v303.tar.gz` contains
+the Lean sources, proof export and recorded checks. The result index
+in `SCOPE.md` and `verification.json` distinguishes 12 proved results,
+two partial results and 42 results without a Lean proof. Theorems A–D
+have not been formalized.
+
+The proofs cover A.7–A.9, S2.1, S3.6–S3.7, S5.2–S5.3, S10.2–S10.3
+and R.4–R.5. For A.8, the proof uses the promise of A.9 at the specified
+length. The fiber-majority construction in the text is a different witness.
+For S3.5 the formal argument assumes a ladder exclusion. For S8.3 it
+starts with stored predicates and proves the graph and formula translation.
+The steps establishing the exclusion, producing the predicates and proving
+joint nowhere density remain outside the formalization.
+
 ## Finite checks
 
 Run [verify.py](verify.py) from this directory with Python 3 and the
 standard library. Keep assertions enabled.
 
 ~~~sh
-OMP_NUM_THREADS=1 python3 -B -W error verify.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -IB -W error verify.py
 ~~~
 
 A successful run ends with `All finite checks passed.` The program
@@ -132,15 +150,18 @@ given in the manuscript.
 | v2.0.1 | [10.5281/zenodo.25784689](https://doi.org/10.5281/zenodo.25784689) | Literature attributions and comparisons, provenance and finite verification of the relational construction. |
 | v3.0.0 | [10.5281/zenodo.25786953](https://doi.org/10.5281/zenodo.25786953) | Class-independent exponent $a+14$, FO model checking, arity lower bounds and Theorems B–D on ordered hosts. |
 | v3.0.1 | [10.5281/zenodo.25788535](https://doi.org/10.5281/zenodo.25788535) | Corrected singleton costs in C3, prior work and scope clarifications, and expanded finite checks. |
+| v3.0.2 | [10.5281/zenodo.25792318](https://doi.org/10.5281/zenodo.25792318) | Shared preprocessing, the exponent $a+1+o(1)$, all nontrivial list lengths and the sharp support threshold. |
+
+The v3.0.3 candidate adds the formalization scope and corrects the citation metadata.
 
 For the results, cite Qian Peng and Peiwei Wu, *Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions* (2026).
 The [Concept DOI](https://doi.org/10.5281/zenodo.25781700) identifies
-the series. The archived manuscripts above precede the sharper time
-bound and list threshold proved here.
+the series. The mathematical statements agree with the archived manuscript
+[10.5281/zenodo.25792318](https://doi.org/10.5281/zenodo.25792318).
 For the finite checks use [CITATION.cff](CITATION.cff).
 The preprint is open access under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-This package specifies no separate software license for `verify.py`.
+The citation record lists the same license for this companion software.
 
 ## Acknowledgments and AI Assistance Disclosure
 
-Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.

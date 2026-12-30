@@ -5458,9 +5458,23 @@ The program does not implement the general encoder or compiler.
 The arguments for elementary extensions, infinite families and
 asymptotic costs are mathematical proofs in the text.
 
+\section*{Formalization}
+
+The accompanying Lean 4 development proves Propositions~A.7--A.9,
+Lemma~S2.1, Lemma~S3.6, Corollary~S3.7, Lemma~S5.2,
+Proposition~S5.3, Propositions~S10.2--S10.3, Lemma~R.4 and
+Proposition~R.5. For A.8 it specializes the promise of A.9 to the
+required length. Two further results are partially formalized.
+For Lemma~S3.5 the proof starts from a forbidden ladder size.
+For Proposition~S8.3 it verifies the simple graph construction and
+the translation of formulas from stored predicates. The derivation
+of the ladder bound for full tests, the construction of the stored
+predicates and joint nowhere density remain outside these proofs.
+Theorems~A--D have not been formalized.
+
 \section*{Acknowledgments and AI Assistance Disclosure}
 
-Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.
 
 \begin{thebibliography}{99}
 \raggedright

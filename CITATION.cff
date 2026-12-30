@@ -1,5 +1,6 @@
-cff-version: "3.0.2"
-message: "Cite the preprint for the results and this software for the finite checks. The Concept DOI identifies the series. The references identify earlier archived manuscripts."
+cff-version: 1.2.0
+version: "3.0.3"
+message: "Cite the preprint for the results and this software for the finite checks. The Concept DOI identifies the series."
 type: software
 title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
 authors:
@@ -13,40 +14,25 @@ authors:
 date-released: "2026-12-30"
 doi: "10.5281/zenodo.25781700"
 repository-code: "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification"
+url: "https://doi.org/10.5281/zenodo.25781700"
+license: CC-BY-4.0
 preferred-citation:
-  type: article
+  type: unpublished
   title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
   authors:
     - family-names: "Peng"
       given-names: "Qian"
+      email: "qianpeng@student.unimelb.edu.au"
+      orcid: "https://orcid.org/0009-0009-2486-2485"
     - family-names: "Wu"
       given-names: "Peiwei"
-  journal: "Zenodo preprint"
+      orcid: "https://orcid.org/0009-0008-3096-1669"
   year: 2026
-  collection-doi: "10.5281/zenodo.25781700"
-references:
-  - type: article
-    title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
-    authors:
-      - family-names: "Peng"
-        given-names: "Qian"
-      - family-names: "Wu"
-        given-names: "Peiwei"
-    journal: "Zenodo preprint"
-    year: 2026
-    version: "3.0.2"
-    doi: "10.5281/zenodo.25786953"
-  - type: article
-    title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
-    authors:
-      - family-names: "Peng"
-        given-names: "Qian"
-      - family-names: "Wu"
-        given-names: "Peiwei"
-    journal: "Zenodo preprint"
-    year: 2026
-    version: "3.0.2"
-    doi: "10.5281/zenodo.25788535"
+  version: "3.0.3"
+  doi: "10.5281/zenodo.25781700"
+  url: "https://doi.org/10.5281/zenodo.25781700"
+  license: CC-BY-4.0
+  notes: "Zenodo preprint. The DOI identifies the series."
 abstract: >-
   The companion program checks finite instances of interval updates,
   representative enumeration, graph decoding, tree orders and rank descent.
