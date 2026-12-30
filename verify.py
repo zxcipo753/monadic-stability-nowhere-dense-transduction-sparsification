@@ -14,19 +14,23 @@ def partitions(total, largest):
 
 
 def check_support_and_majorities():
-    # In the absence of a group determining the point by itself, split
-    # whole groups into two collections, both of determining size.
+    # Intersect the sets of groups left after dropping any group below t.
     tested = 0
     for t in range(1, 7):
-        for sizes in partitions(3 * t, t - 1):
-            prefix = 0
-            for size in sizes:
-                prefix += size
-                if prefix >= t:
-                    break
-            assert t <= prefix <= 2 * t - 2
-            assert sum(sizes) - prefix >= t
-            tested += 1
+        for length in sorted({2*t-1, 2*t, 3*t}):
+            for sizes in partitions(length, length):
+                possible = set(range(len(sizes)))
+                for j, size in enumerate(sizes):
+                    if size < t:
+                        assert length - size >= t
+                        possible.discard(j)
+                assert possible == {i for i, size in enumerate(sizes) if size >= t}
+                if length == 2*t-1:
+                    assert len(possible) <= 1
+                tested += 1
+        if t >= 2:
+            roles = [0]*(t-1) + [1]*(t-1)
+            assert all(set(p) == {0, 1} for p in combinations(roles, t))
 
     rectangles = 0
     for limit in range(1, 9):
@@ -71,9 +75,8 @@ def check_ternary_profiles():
     # For each test with any true answers the column is one group minus
     # one element. This excludes a 3-ladder and gives row rank at most 2.
     k, limit, d = 17, 2, 2
-    assert k % 2 and k > max(3 * (2 * limit + 1), 4 * limit,
-                             2 * (limit**2 + limit), d * limit + 2,
-                             2**(d + 1) * limit)
+    assert k % 2 and k > max(2 * (limit**2 + limit), 2**(d + 1) * limit)
+    assert k >= 2 * (2*limit + 1) - 1 and k - d*limit >= 2
     axes = range(3)
     tables = {}
     ranks = {}
@@ -506,6 +509,146 @@ def metric(g):
     return dist
 
 
+class RangeMin:
+    """Range additions, permanently disabled leaves, original index ties."""
+
+    def __init__(self, order):
+        self.size = len(order)
+        self.best = [None] * (4*self.size)
+        self.pending = [0] * (4*self.size)
+
+        def build(i, left, right):
+            if left + 1 == right:
+                self.best[i] = (0, order[left])
+                return
+            mid = (left + right) // 2
+            build(2*i, left, mid)
+            build(2*i+1, mid, right)
+            self.best[i] = min(self.best[2*i], self.best[2*i+1])
+
+        build(1, 0, self.size)
+
+    def change(self, lo, hi, value):
+        # Half-open interval. None removes just one index.
+        def apply(i, delta):
+            if self.best[i] is not None:
+                score, v = self.best[i]
+                self.best[i] = (score + delta, v)
+                self.pending[i] += delta
+
+        def update(i, left, right):
+            if hi <= left or right <= lo or self.best[i] is None:
+                return
+            if lo <= left and right <= hi:
+                if value is None:
+                    assert left + 1 == right
+                    self.best[i] = None
+                else:
+                    apply(i, value)
+                return
+            apply(2*i, self.pending[i])
+            apply(2*i+1, self.pending[i])
+            self.pending[i] = 0
+            mid = (left + right) // 2
+            update(2*i, left, mid)
+            update(2*i+1, mid, right)
+            self.best[i] = min((v for v in (self.best[2*i], self.best[2*i+1])
+                                if v is not None), default=None)
+
+        update(1, 0, self.size)
+
+
+def check_interval_order(vertices, balls, first_pairs=()):
+    """Keep the original ball family, including repeats, in both subcalls."""
+    if len(vertices) < 2:
+        return vertices
+    mid = len(vertices) // 2
+    order = (check_interval_order(vertices[:mid], balls)
+             + check_interval_order(vertices[mid:], balls))
+    pos = {v: i for i, v in enumerate(order)}
+    rows = {v: RangeMin(order) for v in order}
+    for v in order:
+        rows[v].change(pos[v], pos[v]+1, None)
+
+    runs = {}
+    for x, ball in balls.items():
+        start = 0
+        runs[x] = []
+        for stop in range(1, len(order)+1):
+            bit = order[start] in ball
+            if stop == len(order) or (order[stop] in ball) != bit:
+                runs[x].append((start, stop, bit))
+                start = stop
+
+    def add(x, amount):
+        for v, row in rows.items():
+            for lo, hi, bit in runs[x]:
+                if (v in balls[x]) != bit:
+                    row.change(lo, hi, amount)
+
+    weights = {x: 1 for x in balls}
+    for x in balls:
+        add(x, 1)
+    tree = {v: [] for v in order}
+    pending = set(first_pairs)
+    while len(rows) > 1:
+        def direct(u, v):
+            return sum(weights[x] for x, ball in balls.items()
+                       if (u in ball) != (v in ball))
+
+        for u, row in rows.items():
+            assert row.best[1] == min((direct(u, v), v) for v in rows if u != v)
+        _, u, v = min((row.best[1][0], a, row.best[1][1])
+                      for a, row in rows.items())
+        if pending:
+            assert (u, v) in pending
+            pending.remove((u, v))
+        tree[u].append(v)
+        tree[v].append(u)
+        for x, ball in balls.items():
+            if (u in ball) != (v in ball):
+                add(x, weights[x])
+                weights[x] *= 2
+        del rows[u]
+        for row in rows.values():
+            row.change(pos[u], pos[u]+1, None)
+
+    assert not pending
+    result = []
+
+    def walk(u, parent):
+        result.append(u)
+        for v in sorted(tree[u]):
+            if v != parent:
+                walk(v, u)
+
+    walk(next(iter(rows)), None)
+    return result
+
+
+def check_repeated_ball_traces():
+    # In a tree with arms x--a--h--b, many leaves attached to h give
+    # identical radius-two traces on the set of all a's and b's.
+    k = 4
+    edges, pairs = [], []
+    for i in range(k):
+        a, h, b = 3*i+1, 3*i+2, 3*i+3
+        pairs.append((a, b))
+        edges.extend([(0, a), (a, h), (h, b)])
+        edges.extend((h, 3*k+1+i*4**k+j) for j in range(4**k))
+    graph = simple_graph(1+len(edges), edges)
+    vertices = [v for pair in pairs for v in pair]
+    balls = {v: set() for v in graph}
+    for u in vertices:
+        for v, path in paths_from(graph, u).items():
+            if len(path) <= 3:
+                balls[v].add(u)
+    assert balls[0] == {a for a, _ in pairs}
+    assert all(sum(ball == {a, b} for ball in balls.values()) >= 4**k
+               for a, b in pairs)
+    check_interval_order(vertices, balls, pairs)
+
+
 def make_cover(g, b):
     dist = metric(g)
     nodes = set(g)
@@ -535,6 +678,7 @@ def make_cover(g, b):
 
     dfs(next(iter(active)), None)
     assert len(order) == len(nodes) and set(order) == nodes
+    assert check_interval_order(sorted(nodes), balls) == order
     blocks = []
     start = 0
     while start < len(order):
@@ -577,6 +721,7 @@ def check_runs(g, b, history=()):
 
 
 def check_geometry():
+    check_repeated_ball_traces()
     deletions = calls = blocks = 0
     for graph in list(all_graphs(4)) + [
             simple_graph(24, [(i, i+1) for i in range(23)]),
@@ -739,6 +884,15 @@ def check_representatives():
         visit(0, 7)
         expected = sorted(labels.index(y) for y in set(labels) if y)
         assert out == expected and len(queries) <= 1 + 2 * 3 * len(out)
+        total += len(queries)
+        # Restrict the right sort to classes selected by a fixed row.
+        keep = {y for y in set(labels) if y and y % 2}
+        out.clear()
+        queries.clear()
+        labels = tuple(y if y in keep else 0 for y in labels)
+        visit(0, 7)
+        assert out == [i for i in expected if labels[i]]
+        assert len(queries) <= 1 + 2 * 3 * len(out)
         total += len(queries)
         tested += 1
     assert tested == 21147
@@ -1102,10 +1256,12 @@ def check_ordered_matching(color, n, history):
     steps = []
     degree = 0
     records = []
+    red_sum = 0
     for p, a, b in reversed(history):
         red = red_graph(list(active), color)
         degree = max(degree, max(map(len, red.values())))
         neighbors = sorted(red[p])
+        red_sum += len(neighbors)
         parent_node = active[p]
         old_nodes = {part: active[part] for part in [p] + neighbors}
         del active[p]
@@ -1123,8 +1279,13 @@ def check_ordered_matching(color, n, history):
                 records.append((left, right))
                 incident[left].append((event, 0, values.pop()))
                 incident[right].append((event, 1, color[v[0], u[0]]))
-        steps.append(old_nodes)
-    assert len(children) <= 1+(degree+2)*(n-1)
+        after = red_graph(list(active), color)
+        degree = max(degree, max(map(len, after.values())))
+        assert all(len(incident[node])+len(after[part]) <= degree+1
+                   for part, node in active.items())
+        steps.append((parent_node, tuple(old_nodes[q] for q in neighbors)))
+    assert len(children) == 1+2*(n-1)+red_sum
+    assert len(records) == n-1+red_sum
     word, ports, opening, closing = [], {}, {}, {}
     mate, marks = {}, {}
 
@@ -1148,7 +1309,8 @@ def check_ordered_matching(color, n, history):
     enter(0)
     for e in range(len(records)):
         link(ports[e, 0], ports[e, 1])
-    assert len(word) == len(mate)
+    assert len(word) == len(mate) == 2+6*(n-1)+4*red_sum
+    assert len(word) <= 2+(4*degree+6)*(n-1)
     leaves = {x: opening[active[(x,)]] for x in range(n)}
 
     def contains(port, leaf):
@@ -1164,31 +1326,36 @@ def check_ordered_matching(color, n, history):
 
     # Every intermediate part is an interval, so the order gives no red edges.
     parts = [(x,) for x in range(len(word))]
+    def merge(first):
+        i = next(i for i, a in enumerate(parts) if a[0] == first)
+        parts[i:i+2] = [parts[i]+parts[i+1]]
+        index = {p: k for k, a in enumerate(parts) for p in a}
+        assert tuple(p for a in parts for p in a) == tuple(range(len(word)))
+        for k, a in enumerate(parts):
+            linked = {index[mate[p]] for p in a} - {k}
+            assert len(linked) <= degree+2
+
     def collapse(node):
         first, last = opening[node], closing[node]
-        while True:
-            i = next(i for i, a in enumerate(parts) if a[0] == first)
-            if parts[i][-1] == last:
-                return
-            assert parts[i+1][-1] <= last
-            parts[i:i+2] = [parts[i]+parts[i+1]]
-            index = {p: k for k, a in enumerate(parts) for p in a}
-            assert tuple(p for a in parts for p in a) == tuple(range(len(word)))
-            for k, a in enumerate(parts):
-                linked = {index[mate[p]] for p in a} - {k}
-                assert len(linked) <= 5*degree+6
+        if len(children[node]) == 2:
+            merge(opening[children[node][0]])
+        assert len(children[node]) <= 2
+        for _ in range(len(incident[node])+bool(children[node])+1):
+            merge(first)
+        assert next(a for a in parts if a[0] == first)[-1] == last
 
     for node in active.values():
         collapse(node)
     earlier_partner = 0
-    for parents in reversed(steps):
+    for parent, others in reversed(steps):
         owner = {p: i for i, part in enumerate(parts) for p in part}
         for i, part in enumerate(parts):
             linked = {owner[mate[p]] for p in part} - {i}
             if len(part) > 1:
                 earlier_partner += sum(len(parts[k]) == 1 for k in linked)
-                assert len(linked) <= 2*degree + 1
-        for node in parents.values():
+                assert len(linked) <= degree+1
+        collapse(parent)
+        for node in others:
             collapse(node)
     assert len(parts) == 1
     return queries, earlier_partner
@@ -1366,6 +1533,42 @@ def check_incidence_and_limits():
     return incidence, dense, lists
 
 
+def check_every_list_length():
+    # A single fixed FO test for each arity: R is comparable with the diagonal.
+    checked = 0
+    for n, k in product(range(2, 5), range(2, 5)):
+        entries = list(product(range(n), repeat=k))
+        diag = {(x,)*k for x in range(n)}
+        order = sorted(entries, key=lambda t: (t not in diag, t))
+
+        def comparable(relation):
+            return relation <= diag or diag <= relation
+
+        for m in range(1, len(entries)):
+            initial = set(order[:m])
+            variant = set(order[1:m]) | {order[-1]}
+            assert len(initial) == len(variant) == m
+            assert len(initial & variant) == m-1
+            assert comparable(initial) and not comparable(variant)
+            cutoff = order[m-1]
+            below = [set(range(x)) for x in cutoff]
+            eq = [{x} for x in cutoff]
+
+            def decode(t):
+                if (t in diag) != (cutoff in diag):
+                    return t in diag
+                for value, same, smaller in zip(t, eq, below):
+                    if value not in same:
+                        return value in smaller
+                return True
+
+            decoded = {t for t in entries if decode(t)}
+            assert decoded == initial
+            assert (decoded - {order[0]}) | {order[-1]} == variant
+            checked += 1
+    return checked
+
+
 def check_rank_and_height_examples():
     tests = 0
     for depth in range(1, 9):
@@ -1422,10 +1625,15 @@ def check_shared_queries():
                 actual = {x for x, y, z in lifted if y in mark and z not in mark}
                 assert {points[v] for v in expected} == actual
                 cases += 1
-    t = 15
+    # Exponents before an arbitrarily small positive slack.
+    preprocess, query, query_count = 2, 1, 1
+    all_prefixes = 1 + max(preprocess, query + query_count)
+    previous = 0
     for a in range(2, 101):
-        t = max(15, a, 1+t) if a > 2 else t
-        assert t == a+13 and t+1 <= 8*a
+        materialize = 1 + max(2, a-1)
+        recurse = 1 + previous if a > 2 else 0
+        previous = max(all_prefixes, materialize, recurse, a)
+        assert previous == a+1 and 2*previous <= 3*a
     return cases
 
 
@@ -1449,7 +1657,8 @@ def main():
     print("D1 induced power entries", check_partite_power())
     print("D2 guard tests and reference-row matrices", check_directional_patterns())
     print("D4 lifted hosts and matched edges", check_leaf_lift())
-    print("D5 incidence, dense positions, list perturbations", check_incidence_and_limits())
+    print("D5/A8 incidence, dense positions, list perturbations", check_incidence_and_limits(),
+          "all nontrivial lengths", check_every_list_length())
     print("initial-segment examples", check_rank_and_height_examples())
     print("S support partitions and majority counts", check_support_and_majorities())
     print("S ternary profile tests and ranks", check_ternary_profiles(),

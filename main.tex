@@ -47,32 +47,38 @@
 \maketitle
 
 \begin{abstract}
-Fix a finite relational vocabulary \(\Sigma\) of arity at most \(a\),
-where \(a\ge2\). We give a deterministic encoder depending only on
-\(\Sigma\). For each monadically stable input class \(\mathcal C\),
-the encoder produces marked simple graphs in one nowhere dense class
-depending on \(\mathcal C\). It uses no class advice and runs in
-\(O_{\mathcal C,\Sigma}((n+2)^{a+14})\) time on \(n\) elements.
-One finite palette and one copying-free first-order decoder suffice
-on the class. The vertex and edge counts are
-\(O_{\mathcal C,\Sigma,\epsilon}((n+2)^{1+\epsilon})\) for every
-\(\epsilon>0\). First-order model checking has the same time exponent,
-with effective parameter dependence given computable ladder bounds.
-Query lower bounds for bit tables and unindexed tuple lists show
-why the encoding exponent in the number of elements must depend on arity.
+For each finite relational vocabulary \(\Sigma\) of maximum arity
+at most \(a\), where \(a\ge2\), one deterministic encoder sparsifies
+\(n\)-element structures in \((n+2)^{a+1+o(1)}\) time on every
+monadically stable class, without class advice. For each such class
+the marked simple graphs it produces lie in one nowhere dense class
+and admit one copying-free first-order decoder with a finite palette.
+Their total number of vertices and edges is at most \((n+2)^{1+o(1)}\).
+For graphs this proves the sparsification conjecture of Ossona
+de Mendez. At each input prefix all queries share one graph.
+Queries of the same translated form also share its distance and
+cover data.
+First-order model checking has the same time bound for each fixed
+sentence. The bounds allow every positive exponent slack, with
+effective constants given computable ladder bounds. For one
+\(a\)-ary relation, suitable monadically stable promises force
+deterministic exact algorithms to probe all \(n^a\) bits or all
+\(m\) tuples in the worst case, even for a fixed sentence in each
+model. The list bound holds at every length \(0<m<n^a\) for
+distinct tuples in arbitrary order, given only \(n,a,m\) and
+whole-tuple probes.
 
-For jointly monadically dependent hosts we characterize the hereditary
-families of tree orders that suffice for nowhere dense graphs equipped
-with a private linear order at each vertex. For binary vocabularies
-we give a direct ordered matching construction for the characterization
-of bounded twin-width by linear orders. With arbitrary tree orders
-we extend the equivalence of nowhere dense graph and matching covers
-to hosts with possibly dense monadically stable relational reducts.
-The general forward implication
-of Buffi\`ere--Ossona de Mendez Conjecture~7.1 remains open.
-It asks whether every monadically NIP hereditary graph class is an
-FO transduction of a jointly dependent hereditary class of nowhere
-dense graphs expanded by arbitrary tree orders.
+For nowhere dense base graphs with a private chain at each vertex,
+a hereditary family of tree orders suffices for a jointly monadically
+dependent cover exactly when it has unbounded height and either
+contains every disjoint union of chains or the base class has bounded
+twin-width. Here the base class must contain a nonempty graph.
+We give a direct ordered matching construction for binary structures
+of bounded twin-width. For unrestricted tree orders we show that
+allowing monadically stable relational reducts gives the same covers
+as allowing only matchings. We allow induced suborders of rooted
+tree orders. Whether every monadically dependent graph class
+admits such a cover under this convention remains unresolved here.
 \end{abstract}
 
 \section*{Introduction}
@@ -117,14 +123,36 @@ universal for induced subgraphs of each prescribed order, on one
 constituent. Such universal graphs exist by taking disjoint unions.
 An extra mark selects the desired induced subgraph.
 
-\paragraph{The open question for tree orders.}
-The general forward implication of Buffi\`ere--Ossona de Mendez
-Conjecture~7.1~\cite[Conjecture~7.1]{bom} remains open.
-Does every monadically NIP hereditary class of graphs admit an FO
-transduction from a jointly monadically dependent hereditary class
-of nowhere dense graphs expanded by an arbitrary tree order?
-We measure sparsity after forgetting the order and dependence with
-the order present. The reverse implication follows from composition.
+\paragraph{Proof roadmap.}
+A copying-free FO transduction recovers the input on designated
+vertices of a marked graph (Section~\ref{sec:assembly}).
+On nonempty inputs the encoder takes the first description passing
+a local FO check (Section~\ref{sec:effective}). It needs no class
+advice. A fixed search cutoff suffices on each monadically stable
+class. Sections~\ref{sec:A4}--\ref{sec:A6} obtain the class-independent
+polynomial exponent of Theorem~\ref{thm:main} by reusing one graph
+for all queries at each prefix.
+
+Section~\ref{sec:B} derives tree-order obstructions for private chains
+by showing when a cover forces jointly dependent linear orderings
+of the base graphs. Section~\ref{sec:C} characterizes this condition
+by bounded twin-width. Section~\ref{sec:D} reuses the structural
+encoding to preserve a given tree order.
+
+\paragraph{The question for tree orders.}
+Ossona de Mendez~\cite[Conjecture~4.3]{om21} asks whether every
+monadically dependent graph class can be transduced from a jointly
+monadically dependent class of tree-ordered graphs whose unordered
+reducts are monadically stable. Buffi\`ere and Ossona de Mendez
+ask for nowhere dense reducts and hereditary classes on both
+sides~\cite[Conjecture~7.1]{bom}. We take tree orders up to induced
+suborders, so a point's predecessors form a chain but several
+minimal points are allowed (Section~\ref{sec:B}). We measure
+sparsity after forgetting the order and dependence with the order
+present. Section~\ref{sec:D6} relates the two questions under this
+convention. As in~\cite[Section~2.5]{bom}, dependence on hereditary
+classes is understood in its equivalent monadic form. By composition,
+every graph class admitting either cover is monadically dependent.
 The modelization problem with a constrained poset in
 \cite[Conjecture~7.2]{bom} asks for additional structure.
 Theorems~\ref{thm:trees}--\ref{thm:reduct} concern one-way coverage
@@ -156,7 +184,7 @@ returns a marked graph \((H_A,\lambda_A)\) over this palette and a
 designated vertex for each element, with
 \[
  H_A\in\cD,\qquad T(H_A,\lambda_A)\cong A,\qquad
- \mathrm{time}(E_\Sigma,A)=O_{\mathcal C,\Sigma}((n+2)^{a+14}).
+ \mathrm{time}(E_\Sigma,A)\le (n+2)^{a+1+o(1)}.
 \]
 The designated vertices realize this isomorphism, including ordered
 tuples with repetitions and all nullary bits. For every \(\epsilon>0\),
@@ -164,35 +192,35 @@ tuples with repetitions and all nullary bits. For every \(\epsilon>0\),
  |V(H_A)|+|E(H_A)|=O_{\mathcal C,\Sigma,\epsilon}((n+2)^{1+\epsilon}).
 \]
 For a dense table of actual maximum arity \(a\ge2\) and input
-length \(L\), the time is \(O_{\mathcal C,\Sigma}((L+2)^8)\).
+length \(L\), the time is at most \((L+2)^{1+1/a+o(1)}\).
 
 A deterministic algorithm decides \(A\models\varphi\) in time
-\(O_{\mathcal C,\Sigma,\varphi}((n+2)^{a+14})\) for every FO
-sentence \(\varphi\). Given numerical ladder bounds for formulas
+\((n+2)^{a+1+o(1)}\) for every FO sentence \(\varphi\).
+In each time bound \(c+o(1)\) allows any exponent \(c+\epsilon\)
+with \(\epsilon>0\), with a multiplicative constant depending on
+\(\cC,\Sigma,\epsilon\) and, for model checking, \(\varphi\).
+Given numerical ladder bounds for formulas
 on two single elements in all finite unary expansions of \(\cC\),
 one can compute time constants, a search cutoff, a fixed decoder,
 and a shallow clique exclusion at any requested depth. In particular,
 computable bounds give computable parameter dependence.
 \end{mainthm}
 
-No closure or decidability hypothesis on \(\cC\) is imposed.
-The encoder may create vertices from equivalence classes of tuples.
-The copying restriction concerns the recovery of \(A\) from the
-marked graph. Coverage is one-way. Other markings may give additional
-outputs, and we claim neither a reverse FO transduction nor recovery
-of a prescribed preimage. The numerical bounds can be
-given by an oracle, and each computation uses only finitely many of
-its values.
+We assume neither closure nor decidability of \(\cC\). The encoder
+may create vertices from equivalence classes of tuples. Only recovery
+of \(A\) from the marked graph must be copying-free. Coverage is one-way.
+Other markings may yield additional outputs, and we claim neither a
+reverse FO transduction nor recovery of a prescribed preimage. An oracle may
+supply the numerical bounds, with finitely many calls per computation.
 
-The encoder depends only on \(\Sigma\). For each input class \(\cC\)
-the same \(\cD\) works at every depth. The exponent depends on the
-arity bound alone. The host class, palette, decoder and constants may
-depend on the class and vocabulary. A direct search with a class-dependent
-exponent is analyzed separately in Section~\ref{sec:effective}.
-The prefix algorithm in Section~\ref{sec:A6} computes the same
-output up to vertex names. Propositions~\ref{prop:query}
-and~\ref{prop:list} show why an absolute encoding exponent in \(n\)
-cannot cover all arities, even on elementary promises.
+The encoder depends only on \(\Sigma\). For each input class \(\cC\),
+one host class \(\cD\) works at every depth. The host class, palette,
+decoder and constants may depend on the class and vocabulary, but the
+exponent depends only on the arity bound. Section~\ref{sec:effective}
+analyzes direct search with a class-dependent exponent. The prefix
+algorithm in Section~\ref{sec:A6} gives the same output up to vertex
+names. By Propositions~\ref{prop:query}--\ref{prop:all-lengths}, no absolute
+encoding exponent in \(n\) covers all arities, even on elementary promises.
 
 \paragraph{Which orders suffice?}
 Write \(D(w,h)\) for \(w\) incomparable chains of \(h\) points each.
@@ -216,19 +244,20 @@ dependence under arbitrary unary marks on the new vertices.
 In particular the subcubic example itself has a dependent
 representation by a tree-ordered matching.
 
-\paragraph{Version history.}
-Our graph version v1.0.0~\cite{pw1} proved the structural theorem for
-finite simple graphs and included the height-two obstruction to
-marked rectangle removal retained in Appendix~\ref{sec:obstruction}.
-Version v2.0.0~\cite{pw2} extended the proof to arbitrary finite
-arities, compared different pairs of varying positions and gave the
-encoder and compiler in Sections~\ref{sec:two}--\ref{sec:effective}.
-Version v2.0.1~\cite{pw201} records the literature comparisons and
-finite checks for that construction. Version v3.0.0~\cite{pw300}
-added the class-independent exponent, model checking, sharp input
-query bounds and the results on orders. Version v3.0.1 corrects the
-initialization in Section~\ref{sec:C3}, expands the comparisons and
-updates the finite checks.
+\paragraph{Relation to the earlier manuscripts.}
+Our graph manuscript~\cite{pw1} proved structural sparsification
+for simple graphs and the height-two obstruction in
+Appendix~\ref{sec:obstruction}. The relational construction
+and its compiler appeared in~\cite{pw2,pw201}.
+The earlier analysis of the prefix algorithm~\cite{pw300,pw301}
+gave exponent \(a+14\) and included the results on orders, with
+the singleton initialization in Section~\ref{sec:C3} corrected
+in~\cite{pw301}. Here we reduce the exponent to \(a+1+o(1)\)
+by sharing the preprocessing across markings and enumerating
+incident pairs by interval queries. We also prove the probe bound for
+every nontrivial list length (Proposition~\ref{prop:all-lengths})
+and sharpen the sufficient length for support from \(3t\) to the
+optimal \(2t-1\) (Proposition~\ref{prop:support}).
 
 \paragraph{Graph representations.}
 For simple graphs the structural assertion answers the sparsification
@@ -255,23 +284,37 @@ they obtain almost nowhere dense hosts in
 \(\varepsilon>0\)~\cite[Appendix~A, Theorem~41]{dgp}. Here and below the theorem
 numbers for these two papers refer to their full versions.
 
-The distinction concerns the size parameter. In the almost nowhere
-dense bound of~\cite[Definition~37]{dgp}, the density of shallow
-minors at each fixed depth may grow subpolynomially in the order of
-the whole host. For example, add \(2^t\) isolated vertices to \(K_t\).
-At most \(t\) branch sets can be incident with edges, so the density
-at every depth is \(O(t)\), yet the depth-zero clique orders are
-unbounded. Theorem~\ref{thm:main} excludes a fixed clique order at
-each depth, for arbitrary finite relational vocabularies. One
-deterministic encoder per vocabulary constructs both the host and its
-marks from the input alone. For graphs the exponent here is \(16\).
-The guarantee concerns genuine nowhere density and covers relational
-inputs of higher arity as well. We obtain no improvement on the
-graph running times in~\cite{dgp}.
+In the almost nowhere dense bound of~\cite[Definition~37]{dgp},
+the density of shallow minors at each fixed depth may grow
+subpolynomially in the order of the whole host. Add \(2^t\) isolated
+vertices to \(K_t\). At most \(t\) branch sets can be incident with
+edges, so the density at every depth is \(O(t)\), yet the depth-zero
+clique orders are unbounded. Theorem~\ref{thm:main} gives genuine
+nowhere density by excluding a fixed clique order at each depth.
+For each finite relational vocabulary, including higher arities,
+one deterministic encoder constructs the host and its marks from
+the input alone. For graphs this takes \(n^{3+o(1)}\) time.
+Theorem~1 of~\cite{dgp} also obtains a reverse transduction and
+bounded expansion under its additional hypothesis. Our general
+construction gives neither guarantee. In a separate paper~\cite{pwsep}
+we exhibit a monadically stable graph class that is not transduction
+equivalent to any weakly sparse class. That obstruction concerns
+the extra requirement of recovering a sparse host class by
+transduction from the input class.
+
+M\"ahlmann and Siebertz~\cite{ep} study existential-positive
+transductions under additional restrictions. Le~\cite[Corollary~1.3]{le}
+reports sparsification for monadically stable simple graphs
+excluding a fixed semi-induced co-matching. The construction adds
+loops and removes them at decoding. Co-matching exclusion is a genuine extra condition.
+For instance, complements of perfect matchings are definable
+on matchings and hence monadically stable, yet realize arbitrarily
+large complete bipartite graphs minus a perfect matching across
+their two sides. Our decoder allows unrestricted FO formulas.
 
 \paragraph{Model checking.}
-Grohe, Kreutzer and Siebertz~\cite{gks} established first-order
-model checking on nowhere dense graphs. For monadically stable graphs
+Grohe, Kreutzer and Siebertz~\cite{gks} established almost-linear
+time for fixed FO sentences on nowhere dense graph classes. For monadically stable graphs
 Dreier, Eleftheriadis, M\"ahlmann, McCarty, Pilipczuk and Toru\'nczyk
 give time \(O_{\cC,\varphi,\epsilon}(n^{5+\epsilon})\) for every
 \(\epsilon>0\)~\cite[Theorem~1]{focs}. For the larger family of
@@ -281,12 +324,13 @@ and explicitly extend it to binary structures~\cite[Theorem~1.1 and
 the following paragraph]{binarymc}.
 
 Theorem~\ref{thm:main} addresses arbitrary fixed arity under monadic
-stability. Its class-independent exponent \(a+14\) covers both
+stability. Its class-independent exponent \(a+1+o(1)\) covers both
 model checking and the construction of almost-linear hosts in a
 genuinely nowhere dense class. Section~\ref{sec:A6} reuses one
 lower-arity encoding for the queries at each prefix.
 Section~\ref{sec:A7} makes the parameter dependence effective given
-ladder bounds. The earlier binary algorithms are faster in their setting.
+ladder bounds. At arity two the exponent agrees, up to arbitrary
+positive slack, with~\cite{binarymc}, which applies to a larger class.
 
 \paragraph{Logical background.}
 Stability theory relates the order property to the behavior of
@@ -310,46 +354,43 @@ defined by inequalities alone. Section~\ref{sec:limits} proves both
 assertions.
 
 \paragraph{The structural argument.}
-We build a structure of unary and binary predicates from which a
-given relation \(R\) can be read. Sections~\ref{sec:logic}--\ref{sec:joint}
-show how to guarantee sparsity for the union of all stored predicates.
-When a definable set of pairs excludes a fixed biclique, we may use
-one vertex for such a pair and reduce the arity. Away from all such
+We encode a given relation \(R\) using unary and binary predicates.
+Sections~\ref{sec:logic}--\ref{sec:joint} guarantee sparsity of their
+union. On a definable pair set excluding a fixed biclique, we can
+reduce the arity by using one vertex per pair. Away from all such
 sets, Section~\ref{sec:two} finds two independently varying individual
 entries while fixing the rest in a model.
 
-For each position we also consider its entire row against the tuple
-of remaining arguments. Replacing one or more positions by majority
-profiles lowers a sum of ranks (Section~\ref{sec:promotion}). We can
-therefore assume that all these promoted relations have already been
-encoded. The central question is whether they determine the original
-bit. Two possible completions of the same visible information may
-have different pairs of varying positions. Sections~\ref{sec:swaps}
-and~\ref{sec:agreement} compare them by permuting components in a
-common graph. When the pairs differ, the comparison uses a promotion in
-a third coordinate. Compactness then leaves only finitely many exceptional pair
-sets. Section~\ref{sec:assembly} completes the induction and constructs
-the simple graph.
+For each position we consider its entire row against the tuple of
+remaining arguments. Replacing one or more positions by majority
+profiles lowers a sum of ranks (Section~\ref{sec:promotion}), so by
+induction we have already encoded the promoted relations. Do they
+determine the original bit? Two completions of the same visible
+information may have different pairs of varying positions.
+Sections~\ref{sec:swaps} and~\ref{sec:agreement} compare them by
+permuting components in a common graph, using a promotion in a third
+coordinate when the pairs differ. Compactness leaves only finitely
+many exceptional pair sets. Section~\ref{sec:assembly} completes
+the induction and constructs the simple graph.
 
-Section~\ref{sec:effective} turns the existence argument into two
-algorithms. A locally checkable description can succeed on just some
-inputs. Its passing inputs still have jointly sparse hosts, a fact
-that lets the encoder stop at the first success. The compiler instead
-certifies a description for all models satisfying the supplied bounds.
-Appendix~\ref{sec:obstruction} examines a different attempt at the
-binary case, reducing the ladder height by toggling rectangles.
+Section~\ref{sec:effective} gives two algorithms. Within a monadically
+stable class, each fixed description yields jointly sparse hosts on
+the subclass passing its local check. Thus the encoder can stop at the
+first success. The compiler certifies one description for all models
+satisfying the supplied bounds. Appendix~\ref{sec:obstruction} studies the
+limits of lowering ladder height by toggling rectangles in the binary case.
 
 \paragraph{How the time bound is obtained.}
-Testing a proposed description requires evaluating FO formulas whose
-lengths may depend on the class. Sections~\ref{sec:A1}--\ref{sec:A4}
-give a graph evaluator with an absolute exponent. Section~\ref{sec:A5}
-bounds the number of quotient vertices and finds representatives by
-interval queries. Section~\ref{sec:A6} adds one element at a time.
-Only the slices containing that element are new, so their arity
-drops. One recursively constructed graph suffices for all tests at
-the current step. Section~\ref{sec:A7} computes constants from
-ladder bounds. Appendix~S gives the structural argument and the
-local certificates used by the algorithm.
+The FO tests for a description may have class-dependent lengths.
+Sections~\ref{sec:A1}--\ref{sec:A4} give a graph evaluator with an
+absolute exponent. Its graph preprocessing is shared across unary assignments.
+Section~\ref{sec:A5} uses interval queries both to find quotient
+vertices and to list their incident edges.
+Section~\ref{sec:A6} adds one element at a time. Only tuples containing
+that element are new. Fixing its positions leaves lower-arity slices.
+One recursively constructed graph serves all tests at that step.
+Section~\ref{sec:A7} computes constants from ladder bounds. Appendix~S
+supplies the structural proof and local certificates.
 
 \clearpage
 \tableofcontents
@@ -357,12 +398,11 @@ local certificates used by the algorithm.
 
 \section{Class-independent sparsification and model checking}\label{sec:A}
 \paragraph{Why build the host more than once?}
-On an ordered enumeration of the input, add one element at a time. A new
-ternary table consists of the old table and slices of arity at most two.
-The old table already has a graph representation. If we can evaluate FO
-on that graph \emph{together with the slices}, we can rebuild the host
-for the longer prefix. For binary tables the slices are unary colors. The
-argument has to handle three issues.
+Add elements in input order. Extending a ternary table by one element
+adds slices of arity at most two. Evaluating FO on the old table's
+graph \emph{together with the slices} lets us rebuild the host for the
+longer prefix. For binary tables the slices are unary colors. Three
+issues arise.
 
 \begin{itemize}
 \item Evaluating on a sparse graph needs an exponent independent of the
@@ -375,13 +415,12 @@ can destroy sparsity. We prove stability of the combined structures,
 which allows induction on arity.
 \end{itemize}
 
-For the last two steps we need the encoding of arbitrary definable
-relations on the allowed sorts of Definition~\ref{def:allowed}. Encoding
-the original vocabulary alone would not suffice. Appendix~S proves the
-required result in Theorem~\ref{thm:encoding} and gives the local checks
-in Lemma~\ref{lem:local}. We first establish the graph tools. The order
-used to construct neighborhood covers is internal to the algorithm and is
-never available to the decoder.
+The last two steps require encodings of arbitrary definable relations
+on the allowed sorts of Definition~\ref{def:allowed}. Encoding just the
+original vocabulary would not suffice. Appendix~S gives these encodings
+in Theorem~\ref{thm:encoding} and the local checks in Lemma~\ref{lem:local}.
+We begin with the graph tools. The order used to build neighborhood
+covers is internal to the algorithm and unavailable to the decoder.
 
 \subsection{A deletion procedure in nowhere dense graphs}\label{sec:A1}
 
@@ -736,20 +775,34 @@ This proves the trace bound.
 
 \subsection{Evaluating FO on a nowhere dense class}\label{sec:A4}
 
-The use of low-crossing orders for neighborhood covers follows the
-approach of Dreier et al.~\cite[discussion of Theorems~14 and~16]{focs}.
-See also Dreier and Kuske~\cite{welzl} on computing Welzl orders and
-Dreier and Toru\'nczyk~\cite{locality} on rank-preserving locality.
-Here we need a deterministic evaluator that retains the radius budget
-of Section~\ref{sec:A2} through repeated deletions and accepts fresh
-query marks.
+We separate the graph computations from the work that depends on
+the unary predicates. This lets the encoder ask many different
+questions on the same graph. Our covers follow the low-crossing
+order approach of Dreier et al.~\cite[Theorems~14 and~16]{focs}.
+The pair selection below uses the weight-doubling method of Chazelle
+and Welzl~\cite{cw}. Dreier and Kuske~\cite[Theorems~1.2 and~1.4]{welzl}
+give randomized algorithms for linear neighborhood complexity
+and explain after Theorem~1.4 how to obtain subpolynomial crossing
+bounds under almost-linear neighborhood complexity.
+For a set system on \(m\) points with \(m\) sets and dual shatter
+function \(O(l^d)\), Csik\'os and Mustafa~\cite[Corollary~2]{cm}
+obtain a spanning path with \(\widetilde O(m^{1-1/d})\)
+crossings per set in expected \(\widetilde O(m^2)\) time.
+For balls, Section~\ref{sec:A3} allows each \(d>1\) by symmetry.
+Here we implement the greedy rule deterministically on the full
+ball incidence table, without requiring a shatter bound as input.
+For a different approach to rank-preserving locality see
+Dreier and Toru\'nczyk~\cite{locality}.
 
 \begin{proposition}[Graph evaluation]\label{prop:evaluate}
-For a fixed FO sentence or unary formula on a colored graph, there
-is a deterministic procedure computing the truth bit or all unary
-answers. On an \(n\)-vertex member of any nowhere dense class
-it takes \(O((n+2)^{12})\) time, with a constant depending on the
-class and formula. It needs no sparsity parameters.
+Fix an FO sentence or unary formula on a graph with finitely many
+unary predicates. On any nowhere dense class, a deterministic
+algorithm preprocesses an \(n\)-vertex graph in \((n+2)^{2+o(1)}\)
+time. Given any assignment of the predicates, it then returns
+the truth bit or all unary answers in \((n+2)^{1+o(1)}\) time per
+assignment. Neither stage needs sparsity parameters. The bounds
+hold with any positive slack in the exponents, with constants
+depending on the class, formula and slack.
 \end{proposition}
 
 \begin{proof}
@@ -785,6 +838,61 @@ changes. Here and below \(m^{o(1)}\) as an upper bound means
 \(O_\epsilon((m+2)^\epsilon)\) for every \(\epsilon>0\), uniformly in the
 class.
 
+\paragraph{Computing the order.}
+The same tree construction works on any subset of \(s\) vertices,
+keeping all \(m\) balls of the original graph restricted to this
+subset. In the sampling proof the active vertices are still tested
+against the original sampled centers. The initial total weight
+is \(m\), even when several balls have identical restrictions.
+With \(W\) the final total weight, summing the logarithmic increases
+over the active sizes gives
+\[
+ \log W\le \log m+
+ O_\delta\Bigl(\sum_{u=2}^{s}u^{-1+\delta}\log(2u)\Bigr)
+ =\log m+O_\delta(s^\delta\log(2s)).
+\]
+Each ball is doubled at most \(\log_2 W\) times, uniformly over
+subsets. All weights and sums of weights use \(m^{o(1)}\) bits,
+including the \(O(\log(2m))\) bits for summing \(m\) terms.
+
+To compute the order on a set of size \(s\ge2\), split it into
+two nearly equal halves. Recursively compute an order on each half,
+starting with unit weights each time. Concatenate the two orders
+to index an array. In this array every ball and its complement
+are unions of \(m^{o(1)}\) intervals by the preceding bound on
+each half. Find all intervals by scanning the \(m\) membership
+rows. Singletons terminate the recursion.
+
+Run the greedy construction afresh on the whole set of size \(s\).
+The concatenation indexes the computation. The new traversal order
+comes from the newly selected edges. For each active vertex \(v\), maintain an
+array indexed by the concatenation, containing at position \(u\)
+the total weight separating \(v,u\). Disable the diagonal and all
+inactive positions. To add weight \(w\) to a ball, for each row \(v\)
+add \(w\) on the intervals of the opposite membership bit. Initialize
+by adding one for each ball. At each step scan the row minima, select
+a globally minimizing pair, and find its separating balls by scanning
+the \(m\) bits at each endpoint. Add each separating ball's old weight
+and double that weight. Retire one row and disable its position in
+every remaining row. Use the original vertex indices to break ties.
+
+A balanced binary tree over each array stores the minimum active
+entry with its index and a pending increment for the subtree. A fully
+covered node receives the increment at once. Push pending increments
+to the children before descending at either boundary and recompute
+minima on the way back. Empty nodes remain disabled. Only two boundary
+paths and their siblings are visited, giving \(O(\log(2s))\) operations
+per interval addition or point deletion. Thus one ball update costs
+\(s\,m^{o(1)}\) bit operations. There are \(m^{1+o(1)}\) updates,
+including initialization, by summing the crossing counts over balls.
+The arrays, scans and deletions take an additional
+\(O((s^2+sm)m^{o(1)})\) time. At each depth of this balanced recursion
+the subset sizes sum to at most \(m\), so the total time is
+\(m^{2+o(1)}\). The bound on the number of intervals at each step
+comes from the greedy tree on each half, independently of the orders
+used to compute those trees.
+
+\paragraph{Clusters.}
 Cut the order greedily into blocks. A block starting at \(v\) is the
 longest initial segment of the remaining order inside \(B_{2b}(v)\). Its
 cluster is the union of the closed \(b\)-balls of its members, inducing a
@@ -826,30 +934,52 @@ The only uses of the previous locality assertion were on the intact
 clusters \emph{before} translation. The algorithm needs no bound on run
 length, crossing counts or ranks.
 
-\paragraph{Time bound.}
-On a nowhere dense class Lemma~\ref{lem:run} bounds the recursion depth
-by a constant \(H\) depending on \(q\) and the class. Formula lengths,
-palette sizes and counts of subcalls per cluster are bounded by iterating
-the finite constructions for this many steps. At a nonempty node of size
-\(m\) the sum of nonempty child sizes is \(O_\epsilon(m^{1+\epsilon})\)
-for any \(\epsilon>0\), by the overlap estimate. Empty calls can be
-charged to their parents. At depth \(i\) the sum of sizes is at most
-\(C_\epsilon^i n^{1+i\epsilon}\), by using \(m\le n\) at each step.
-Taking \(\epsilon=1/(H+1)\), the sum over all levels is \(O((n+2)^2)\).
+\paragraph{Preprocessing and query costs.}
+Fix the initial rank budget. The cover, centers, paths, deletions
+and all induced graphs in the recursion depend only on the graph
+and this budget. Use fixed vertex indices for all choices. Build
+one child per block, reusing it for every call on that block,
+regardless of the formula or marks. On arbitrary inputs this
+preparation terminates by strict decrease of the graph size.
 
-For specificity, use an indexed array model, charging bit operations for
-arithmetic on long integers. One node's nonrecursive work fits in
-\(O((n+2)^9)\) even using the original size \(n\) for all history
-searches. Distances and chosen paths use ordinary breadth-first searches
-(start at a vertex and visit unvisited neighbors layer by layer,
-retaining a predecessor for each first visit). The cover needs at most
-\(n\) iterations, \(n^2\) pairs and \(n\) additions per pair with
-\(O(n+\log(n+2))\)-bit weights. Constructing up to \(n\) induced graphs,
-translating colors, copying the bounded history and running the bounded
-number of set and distance operations also fit within this estimate. All
-formula-only work is bounded in terms of the fixed syntax and the class.
-In particular \(O((n+2)^{12})\) suffices for the whole procedure. No
-power of \(n\) depends on the sentence.
+On a nowhere dense class Lemma~\ref{lem:run} bounds the depth by a
+constant \(H\). Formula lengths, palettes and the number of calls
+per block are bounded by iterating the finite syntactic operations
+\(H\) times. For a node of size \(m>0\), the sum of the cluster
+sizes, hence also of the nonempty child sizes, is
+\(O_\eta(m^{1+\eta})\) for every \(\eta>0\) by the overlap bound.
+At depth \(i\) the sum of node sizes is at most
+\(C_\eta^i n^{1+i\eta}\), using \(m\le n\) at each step. Taking
+\(\eta\) arbitrarily small for fixed \(H\), the sums of node sizes
+and of cluster sizes over the whole recursion are each
+\((n+2)^{1+o(1)}\) as upper bounds. Counting repeated calls multiplies
+these bounds by at most a constant. Charge empty calls to their blocks.
+
+Store distances and shortest-path predecessors from every vertex in
+each node and in each intact cluster. On \(m\) vertices this takes
+\(m^{2+o(1)}\) time by breadth-first search from each source using
+adjacency lists and Lemma~\ref{lem:subdivision}. All these graphs
+are induced subgraphs of the original graph. Building the cover
+costs \(m^{2+o(1)}\) as above, including a scan of each member's ball
+to form cluster lists. Inducing a graph costs at most quadratic
+many indexed adjacency lookups in its own size. Retain local indices
+and the maps to parent indices. The paths from earlier centers can
+then be read in their own graphs in boundedly many steps, as both
+length and depth are bounded. One scan of a cluster suffices to
+identify the deleted points. Summing the quadratic costs using the
+size sums gives the stated preprocessing time, including logarithmic
+index costs.
+
+With these tables, localization needs only a bounded number of scans
+per node apart from its recursive calls. For each far clause, scan
+the candidate set, testing distance to at most \(k+1\) chosen centers
+by lookup, and construct the indicated marks by scans. Tests on
+tuples in near clauses remain formulas until evaluated recursively.
+Restricting marks, recording distances and adjacency to deleted
+points in the intact cluster, and assembling the answers take a
+bounded number of scans per cluster. No fresh distance search or
+graph copy is needed. The same size sums give the asserted time
+per assignment, including the cost of reading the marks.
 \end{proof}
 
 \subsection{Allowed sorts, their sizes and how to enumerate them}\label{sec:A5}
@@ -865,7 +995,7 @@ construction one can form the following additional \emph{allowed sorts}.
 tags or copies.
 \item Take pairs of earlier points on a definable set excluding some
 fixed complete bipartite relation \(K_{s,s}\).
-\item Take points presented by lists of \(k\ge3t\) earlier points,
+\item Take points presented by lists of \(k\ge2t-1\) earlier points,
 \(t\ge1\), where any fixed \(t\) positions determine the point across all
 presentations.
 \end{itemize}
@@ -941,15 +1071,29 @@ Bisect positive intervals only, beginning with the whole range, emitting
 the positive singletons. For \(M\) quotient points this costs at most
 \(1+2M\lceil\log_2(n^w)\rceil\) tests for \(n\ge1\), since at any one
 level the positive intervals are disjoint. Endpoints use
-\(O(w\log(n+2))\) bits. Using the resulting representative lists,
-evaluate unary and binary stored predicates on individuals and pairs by
-singleton marks. Even the quadratic scan over points fits in
-\(O((n+2)^3)\) calls using the size estimate with \(\epsilon=1/4\), for
-each fixed passing description. This gives an implementation of the
-description search with a bounded collection of FO query shapes and
-arbitrary unary marks on the current real domain. Failed descriptions
-cost only their one FO check, with no enumeration. The collection is
-bounded on the promise because the search stops by a fixed index.
+\(O(w\log(n+2))\) bits.
+
+We can enumerate the stored binary predicates without scanning the
+product of two representative lists. For a predicate \(D\), fix each
+first representative \(u\) in its left sort in turn, naming its
+coordinates by singletons. Run the interval search on the right
+sort with the extra conjunct \(D(u,x)\) on the witness \(x\).
+Invariance under the right equivalence means that the earliest
+representative of any witnessing class still satisfies this conjunct.
+Thus the emitted right representatives are exactly those adjacent
+to \(u\), with the same names as in the original enumeration.
+Locate their indices by binary search in the sorted list.
+
+If the left sort has \(M\) points and \(D\) has \(e_D\) true ordered
+pairs, this takes at most
+\(M+2e_D\lceil\log_2(n^w)\rceil\) queries for right width \(w\).
+Each true pair contributes its own edge between role copies in
+Proposition~\ref{prop:graph}, including a diagonal pair. Hence both
+\(M\) and \(e_D\) are \((n+2)^{1+o(1)}\) as upper bounds. Test unary
+predicates once per point. Including sort enumeration this gives
+\((n+2)^{1+o(1)}\) queries of finitely many shapes for a fixed passing
+description. Each failed candidate costs just its FO check, and
+first success bounds all indices on the promise.
 
 \subsection{Adding an element and induction on arity}\label{sec:A6}
 
@@ -1025,7 +1169,9 @@ queries per prefix can grow with the number of elements.
 
 At the end, model checking at arity \(a\) follows by Section~\ref{sec:A4}
 on the final graph. Unary and nullary vocabularies are included at the
-binary base. More explicitly, use the following algorithm.
+binary base. In the outer call take \(a\) to be the maximum of
+two and the actual symbol arities, so it is determined by \(\Sigma\).
+A larger stated arity bound only weakens the time estimate.
 
 \begingroup
 \small
@@ -1040,6 +1186,7 @@ encode(A, a)
             J = encode(B, a - 1) with its vertex map and decoder
         to answer any query on the enlarged prefix
             translate the query through B and then J
+            preprocess J once per translated query shape, on first use
             put its unary marks on the designated vertices of J
             evaluate it on J by the graph procedure
         find the first passing description using these queries
@@ -1081,15 +1228,18 @@ either stage is finite on the promise. So are the possible query shapes,
 since every failed candidate precedes the first passing one. The varying
 unary marks are unrestricted.
 
-At most \(N^{2+o(1)}\) queries are needed per prefix by
-Section~\ref{sec:A5}. In detail the interval term is bounded by a
-constant times \(1+N^{1+o(1)}\log N\), and the binary term by the square
-of the number of points. By Proposition~\ref{prop:evaluate}, each
-query on the shared graph costs at most \(N^{12+o(1)}\). Preparing the marks,
-translating the bounded formulas and copying even an entire graph table
-on that graph are cheaper. The total for all prefixes is thus
-\(N^{15+o(1)}\), apart from preparing the intermediate structures and
-their one recursive encoding each.
+At most \(N^{1+o(1)}\) queries are needed per prefix by
+Section~\ref{sec:A5}. On the shared graph \(J\) prepare the data of
+Proposition~\ref{prop:evaluate} when each translated query shape is
+first encountered. This costs \(N^{2+o(1)}\) in total per prefix,
+since there are boundedly many shapes. Even adaptive choices of
+singletons and initial segments are just new unary assignments.
+Reading, lifting and evaluating each assignment costs
+\(N^{1+o(1)}\), using the recorded maps. Endpoint arithmetic and
+representative lookups use only polylogarithmically many bit
+operations per tuple. Thus the work for these queries over all
+prefixes, including preprocessing and writing the hosts, is at
+most \(N^{3+o(1)}\).
 
 Use indexed arrays with logarithmic-bit indices, allowing constants for
 the fixed description widths. The input tables can be prepared once in
@@ -1103,13 +1253,14 @@ For \(a>2\) each of the at most \(n\) calls preparing \(J\) takes
 \(N^{T_{a-1}+o(1)}\) by induction, with the substitution rule.
 Consequently valid exponents up to arbitrarily small slack are
 \[
-  T_2=15,\qquad T_a=\max\{15,a,1+T_{a-1}\}=a+13
+  T_2=3,\qquad T_a=\max\{3,a,1+T_{a-1}\}=a+1
   \quad(a\ge3).
 \]
-The final graph evaluation costs \(N^{12+o(1)}\) as well. Taking slack
-one proves the stated exponent \(a+14\). For a dense table of actual
-maximum arity \(a\ge2\), length \(L\ge n^a\) gives \(O_{\mathcal
-C,\Sigma}((L+2)^8)\). A sparse tuple list need not have this length.
+One final preprocessing and evaluation on the returned graph costs
+\(N^{2+o(1)}\). For dense tables of actual maximum arity \(a\ge2\)
+we have \(L\ge n^a\), so the bound in input length is
+\((L+2)^{1+1/a+o(1)}\), at most \((L+2)^{3/2+o(1)}\).
+A sparse tuple list need not have this length.
 
 The final graphs have a single finite palette and a fixed decoder on the
 promised class. Use the disjunction guarded by the final index on the
@@ -1230,16 +1381,26 @@ Only finitely many oracle values are used for any one requested
 computation. No step extracts a bound function from a class membership
 program.
 For a requested rational size slack the same computations give
-explicit size constants. This proves the effective assertions of
+explicit size constants. For a rational time slack, split it as
+in Section~\ref{sec:A6}. In Section~\ref{sec:A4} use the same
+crossing estimate for every subset of vertices, retaining the
+initial \(\log m\) term. For example, write
+\(F=C_\delta(\log(2m)+s^\delta\log(2s))\) for a common bound on
+the bit lengths, interval counts and doublings per ball. The
+\(O(mF)\) updates cost \(O(smF^3\log(2s))\) bit operations in
+total apart from logarithmic indexing costs. Thus \(\delta\)
+can be chosen to fit any prescribed positive slack. Choose the overlap exponent
+after bounding \(H\) to absorb the factor \(H\) in the exponent of
+the size sums. All logarithmic factors and the recursion on halves
+then have effective bounds by item 6. This proves the effective assertions of
 Theorem~\ref{thm:main}. The difference between a bound oracle and a
 class membership algorithm is essential for obtaining ladder bounds
 (Proposition~\ref{prop:halting}).
 
 \subsection{Input access and the dependence on arity}\label{sec:A8}
 
-The exponent \(8\) in input length \(L\) uses a dense table of
-\emph{actual} maximum arity \(a\ge2\). Then \(L\ge n^a\) and
-\(a+14\le8a\). An arity upper bound alone gives no such length
+The bound in input length \(L\) uses a dense table of
+\emph{actual} maximum arity \(a\ge2\), so \(L\ge n^a\). An arity upper bound alone gives no such length
 guarantee. The following bounds concern deterministic exact
 encoders returning explicit marked hosts for a prescribed decoder.
 The decoder may recover the structure up to isomorphism. In
@@ -1303,11 +1464,56 @@ strictly more than \(n^{k-1}/2\) members. This works since
 deletion and insertion and gives the required marks.
 \end{proof}
 
-These worst-case probe counts exclude an absolute exponent in \(n\)
-for such encoders over all arities. The list example uses dense lists
-and leaves open faster bounds for short lists. Neither argument gives
-an FO model-checking lower bound or proves optimality of the additive
-\(14\) or of the exponent \(8\) in dense input length.
+The empty-table adversary also applies to the fixed sentence
+\(\exists x_1\cdots\exists x_k\,R(x_1,\ldots,x_k)\). For the
+list promise just proved, the sentence
+\[
+  \exists x\,\exists\bar y\,\exists\bar z\,
+  (R(x,\bar y)\land\neg R(x,\bar z)),
+  \qquad |\bar y|=|\bar z|=k-1,
+\]
+detects exactly the presence of an intermediate fiber, so the
+same adversary forces \(m\) probes. In fact a single class and
+a single sentence at each arity suffice for all nontrivial list
+lengths in this oracle model.
+
+\begin{proposition}[Every list length]\label{prop:all-lengths}
+For each \(k\ge2\) there is a monadically stable class with one
+\(k\)-ary symbol and an FO sentence such that for every \(n\ge2\)
+and \(0<m<n^k\), both exact encoding and deciding the sentence
+have deterministic worst-case cost exactly \(m\) tuple probes.
+\end{proposition}
+
+\begin{proof}
+On a universe \(A\) of size \(n\) put the diagonal tuples
+\(\Delta=\{(x,\ldots,x):x\in A\}\) first, followed by all other
+tuples, ordering each group lexicographically. Take the first
+\(m\) tuples, and also allow the variant that replaces the first
+tuple by the last tuple of the full order. Close under isomorphism.
+For a fixed \(k\), each initial segment is definable on an edgeless
+graph with a fixed number of marks. Record the group of the cutoff
+and, in each coordinate, the singleton cutoff entry and the set
+strictly below it. The first differing coordinate suffices for the
+comparison. Singleton marks for the two exceptional tuples and
+a flag implement the variant. This proves monadic stability and
+gives a decoder. After reading the list one can find suitable marks
+even by exhaustive search.
+
+Use the sentence saying \(R\subseteq\Delta\) or
+\(\Delta\subseteq R\). The initial segment satisfies it, while
+the variant omits a diagonal tuple and contains a nondiagonal one.
+Answer new probes from the \(m-1\) common tuples without repetition,
+repeating an answer at a repeated position. Until the last position
+is read both completions remain possible. This forces \(m\) probes
+even up to isomorphism. At \(m=0\) and \(m=n^k\) the tuple count
+alone determines the relation.
+\end{proof}
+
+These bounds exclude an absolute time exponent in \(n\) across
+all arities in the respective access models. At arity \(a=k\) the
+dense examples leave one power of \(n\), up to subpolynomial
+factors, between input access and our time bound. For short lists
+the probe bound does not address the additional computation.
 
 \clearpage
 \section{Tree orders and private chains}\label{sec:B}
@@ -1331,7 +1537,14 @@ tagged copy of a marked singleton supplies it, so joint dependence
 is preserved by composition. Empty hosts give only bounded cases.
 Taking the hereditary closure permits deletion of the root again.
 Our height statements and restricted order families use the
-induced-suborder convention throughout.
+induced-suborder convention throughout. Requiring a minimum in
+\emph{every} nonempty induced suborder would force a linear order,
+since two incomparable points have no minimum in their own suborder.
+Under that stricter reading, item~3 of Theorem~\ref{thm:trees}
+rules out universal coverage even for hereditary graph classes.
+Indeed the simple-graph example there remains monadically dependent
+on taking its hereditary closure, and any cover of that closure
+would cover the example.
 
 For integers \(w,h\ge1\), write \(D(w,h)\) for the disjoint union of
 \(w\) chains each of length \(h\) counted in points, with no comparison
@@ -1399,13 +1612,12 @@ then being nowhere dense implies stability by Section~\ref{sec:A2}, and
 Theorem~\ref{thm:main} gives the reverse cover using an antichain order.
 
 \paragraph{Proof of the criterion.}
-Section~\ref{sec:B1} controls the sparse relations. In
-Section~\ref{sec:B2} we locate instability by testing against
-parameters from a distinguished set on which arbitrary binary relations
-are allowed. Section~\ref{sec:B3} uses these tests to order the base
-graph when one chain pattern is missing. Sections~\ref{sec:B4}
-and~\ref{sec:B5} give the converse constructions and the degree
-threshold.
+Section~\ref{sec:B1} controls the sparse relations. Section~\ref{sec:B2}
+locates instability by testing over a distinguished set that may carry
+arbitrary binary relations. If a chain pattern is missing,
+Section~\ref{sec:B3} uses these tests to order the base graph.
+Sections~\ref{sec:B4} and~\ref{sec:B5} give the converse constructions
+and the degree threshold.
 
 \subsection{From weak sparsity to nowhere density in the dependent case}\label{sec:B1}
 
@@ -1834,7 +2046,7 @@ de Mendez~\cite[Theorem~1.1]{reducts}. Condition (2) gives (4) by the
 identity, and (4) gives (2) by ordering the output by tag and origin.
 Buffi\`ere and Ossona de Mendez~\cite[Section~7]{bom} note the bounded
 twin-width case of their conjecture, referring to Gajarsk\'y, Pilipczuk
-and Toru\'nczyk~\cite{gpt}.
+and Toru\'nczyk~\cite{stabletww}.
 
 \paragraph{From permutations to ordered matchings.}
 The cover in (3) already follows from the permutation representation
@@ -1857,7 +2069,9 @@ of the sides. Composing the two recoveries gives (3). Unary marks
 can carry the extra bits, with an isolated marker for empty inputs
 if needed. This matching reduction is a consequence of the permutation
 theorem. Our contribution here is a direct construction of a matching
-word with copying-free decoding and an explicit contraction bound.
+word with copying-free decoding. From an input contraction of
+width \(d\) we obtain joint width at most \(d+2\), with \(d\)
+measured on the original structure.
 
 The proof below is self-contained. The count in Section~\ref{sec:B5}
 and the block estimate below use the method of Marcus and Tardos~\cite{mt}.
@@ -2088,8 +2302,19 @@ openings, closings, ports and leaf openings, putting the declaration
 color in the appropriate direction on each port. Unary data and diagonal
 bits go on the leaf openings. For nonempty inputs the first position can
 carry all nullary bits. For the empty input a single isolated marked
-marker suffices. The number of occurrences is at most \(1+(d+2)(n-1)\)
-for \(n>0\), although no size restriction is needed.
+marker suffices.
+
+For \(n>0\) write \(r_i\) for the red degree of the part being
+split at step \(i\). This creates \(2+r_i\) occurrences. If there
+are \(c_i\) declarations, the number of red pairs changes by
+\((1+2r_i-c_i)-r_i\). Indeed the split removes \(r_i\) red pairs,
+and exactly the undeclared candidate pairs are new red pairs.
+Both endpoint partitions have none. Thus
+\(\sum_i c_i=n-1+\sum_i r_i\). Two parentheses per occurrence
+and two ports per declaration give word length
+\[
+      2+6(n-1)+4\sum_i r_i \ \le\ 2+(4d+6)(n-1).
+\]
 
 A port belongs to the last preceding opening, since only ports can
 intervene. A leaf lies below an opening exactly when its position is
@@ -2099,47 +2324,54 @@ Uniqueness of the declaration proves that its color gives every required
 binary answer. This is one copying-free FO decoder.
 
 \paragraph{Width of the matching with the word order.}
-First merge each terminal occurrence's own word into one part, processing
-the bounded-size words separately. Every such word is an interval, so all
-order comparisons across words are constant. During this stage red degree
-is bounded by a constant in \(d\) by the matching degree and bounded word
-sizes. At the end, each current active subtree is one interval part, and
-positions above the active subtrees are still individual points.
+The joint width is at most \(d+2\). The key is to count the ports of
+an active occurrence \(X\) and the red neighbors of its underlying
+part together. At every stage of the splitting process,
+\[
+             p(X)+r(X)\le d+1,
+\]
+where \(p\) counts ports and \(r\) is the current red degree.
+The initial occurrence has neither. For \(A\) or \(B\), the only
+possible contributions are its sibling and the at most \(d\) old
+red neighbors of \(P\). Each contributes either one port or one
+red neighbor. For the fresh occurrence of a neighbor \(Q\), there
+are at most \(d-1\) other old red neighbors of \(Q\), and each of
+\(A,B\) contributes once. An unchanged occurrence had a constant
+interaction with \(P\), so its count does not change.
 
-Undo one split step at a time. At a boundary just after forward step
-\(i\), every position lies in a contracted active subtree or is still a
-singleton. A parenthesis match stays within its subtree or is between two
-singletons. For declarations distinguish two cases.
+Contract the word in reverse step order, keeping all parts intervals.
+At a step boundary, each active subtree is contracted to one part,
+and positions above the active subtrees are singletons. The matching
+edges leaving such a subtree come from its root's \(p(X)\) ports or
+from declarations made later. Even an earlier port whose partner is
+still a singleton counts only once. Later declarations reach at most
+\(r(X)\) other active subtrees, since a constant pair never needs
+another declaration. Thus the matching reaches at most \(d+1\)
+other parts. Singletons have at most one partner.
 
-\begin{itemize}
-\item A declaration created at a step strictly after \(i\) has both ends
-in the then active subtrees. If they are different subtrees their parts
-must have been red neighbors at stage \(i\), since constant pairs need no
-later declarations. Thus these edges reach at most \(d\) other parts per
-active subtree.
-\item A declaration created by step \(i\) can touch a current active
-subtree only at the subtree root's own ports. Every proper descendant was
-created later. A root has at most \(d+1\) ports, even counting partners
-at still unprocessed positions. An earlier declaration can indeed have
-such a partner when one of its original two parts has already split and
-the other has persisted.
-\end{itemize}
+Start by collapsing each leaf word from left to right. A prefix has
+at most \(p(X)\) port edges and one parenthesis edge leaving it.
+To undo a split, first merge the adjacent subtrees of \(A,B\).
+Finish the parent \(P\) before processing the parents of the only
+children at this step. For each parent, merge its opening and ports
+from left to right, then absorb the combined child interval and
+finally the closing position.
 
-Thus each contracted subtree meets at most \(2d+1\) other parts by
-matching edges. A remaining singleton has at most one matching neighbor.
-
-To undo the step, combine the two child intervals with their parent's own
-still individual positions into a single parent interval, and likewise
-combine each only child with its parent. Use successive adjacent mergers.
-Each active subtree can have had only its bounded set of neighboring
-subtrees, and each of the boundedly many newly absorbed individual
-positions has at most one matching partner. The parts being built contain
-at most two of the old active subtrees. Thus all red degrees remain
-bounded, as order comparisons between current intervals are constant.
-Unchanged parts have no increase except for the bounded set of merging
-positions. The stated invariant now holds for the previous split stage.
-At the end the root word has been merged. For a tree with just one leaf
-the initial operation already finishes. This proves (1) implies (3).
+To check the intermediate bound, use \(p,r\) for the parent just
+\emph{before} the forward split. The combined child interval
+reaches at most \(r\) other parts. Indeed all its outgoing edges
+come from declarations made at or after the split and go to old
+red neighbors. Each such neighbor offers only one target part.
+For \(P\) each participating neighbor still has its single child
+contracted, and the older positions of that neighbor carry no such
+declarations. For a parent with one child, \(P\) is already fully
+contracted and the same reasoning applies to every unprocessed
+neighbor. Unchanged or completed subtrees are single parts.
+Hence even with the parent's ports and one unmatched parenthesis
+the bound is \(p+r+1\le d+2\). Other parts cannot gain matching
+neighbors when two parts merge. The order creates no red neighbors.
+The previous boundary invariant is restored, and the process ends
+at the root. This proves (1) implies (3).
 
 \subsection{Dependence and the converse}\label{sec:C5}
 
@@ -2255,14 +2487,13 @@ ordered matching.
 The leaves recover the edges as in Section~\ref{sec:D4}.
 
 \paragraph{Extension to stable reducts.}
-The step from (1) to (2) must also handle stable reducts with complete
-Gaifman graphs, as in Proposition~\ref{prop:gaifman}. Here the sparse
+For (1) to imply (2) we must also handle stable reducts with complete
+Gaifman graphs (Proposition~\ref{prop:gaifman}), where the sparse
 incidence hypothesis can fail. Lemma~\ref{lem:extension} lets us add
-the allowed sorts of the stable encoding while retaining the given
-order on the original elements and joint dependence under arbitrary
-unary marks on the new points. We prove this directly and give
-independent proofs of the sparse reductions in
-Sections~\ref{sec:D4} and~\ref{sec:D5}.
+the allowed sorts of the stable encoding while preserving the order
+on the original elements and joint dependence under arbitrary unary
+marks on the new points. We prove the lemma directly and give independent
+proofs of the sparse reductions in Sections~\ref{sec:D4} and~\ref{sec:D5}.
 The use of finite satisfiability here is related to the
 dichotomy of Braunfeld and Laskowski~\cite{bl,blcorr}. We include the
 details, in particular for interpreted points and marks that exist only
@@ -2491,7 +2722,7 @@ On a monadically dependent class, take a fixed finite list of allowed
 sorts as in Section~\ref{sec:A5}, with the certification conditions true
 throughout. The class consisting of the original elements and these
 points with any fixed finite list of FO relations on them is monadically
-dependent. Here the list rule can even use \(k\ge2t-1\). All original and
+dependent. The list rule uses \(k\ge2t-1\). All original and
 interpreted points are available individually for new arbitrary marks.
 \end{lemma}
 
@@ -2713,7 +2944,7 @@ contradiction. The port sorts are copies and the tree order can stay on
 the real points. This argument explains exactly where tuple incidence is
 safe under a sparsity hypothesis.
 
-\subsection{What remains open}\label{sec:D6}
+\subsection{The scope of the tree-order reductions}\label{sec:D6}
 In the unrestricted question even excluding every two-edge path
 from the graph reduct does not force a global linear order. Apply
 the transformation of Section~\ref{sec:D4} to the private chains
@@ -2722,18 +2953,47 @@ matching cover of the class excluded by every hereditary order
 family omitting some \(D(w,h)\). Thus a universal family for the problem
 would have to accommodate every such pattern.
 
-For arbitrary finite output vocabularies, the forward implication
-would follow if each monadically dependent class could be recovered
-from some monadically stable class expanded by one tree order so that
-the expansion is jointly monadically dependent. Theorem~\ref{thm:reduct}
-proves the equivalence even when the hosts are larger than the outputs
-and unary marks are used. It transports an existing order through
-sparsification. The existence of the required ordered expansion
-remains open even in the hereditary graph question
-of~\cite[Conjecture~7.1]{bom}.
+For graph outputs, the stable graph reduct asked for in
+\cite[Conjecture~4.3]{om21} is a special case of condition~(1).
+Conversely (3) already gives a stable graph reduct. Taking hereditary
+closures on both sides preserves monadic dependence, and on the host
+side it preserves nowhere density of the reduct. Thus under the
+induced-suborder convention the existence question in
+\cite[Conjecture~4.3]{om21} and the hereditary graph question in
+\cite[Conjecture~7.1]{bom} reduce to each other. For the direction
+starting with an arbitrary output class one applies the hereditary
+assertion to its induced-subgraph closure.
+
+Section~3 of~\cite{om21} uses no copying. For monadic dependence
+the conventions agree. A transduction onto all graphs using copies
+gives a fixed test with unbounded shattering by the finite-tag
+argument of Section~\ref{sec:D3}. The edge witnesses in
+Section~\ref{sec:B4} then give all graphs without copies. For
+monadic stability, keep a frequent pair of tags on the two sides
+of a ladder and use the disjoint thinning in Section~\ref{sec:logic}.
+
+Copies can also be removed from the covering transduction itself
+when the tree-ordered matching host may change.
+Given a \(k\)-copy decoder on the matching hosts in (3), replace
+each point by a chain of \(k\) points. Order whole chains by the
+old tree order and keep matching edges only on first points.
+This is a fixed transduction of the joint host, so the new class
+is jointly dependent. Mark the positions within the chains.
+Each point has a unique greatest marked first point at or below
+it. Equality of these representatives recovers equality of origin,
+and their order and matching recover the old relations. Hence a
+copying-free decoder can simulate the given decoder, with its
+unary marks on the corresponding positions. One may take hereditary
+closure after this construction, since coverage only needs the
+intact witnesses.
+
+For any finite output vocabulary, Theorem~\ref{thm:reduct} transports
+an existing order through sparsification. It does not supply such
+an ordered representation from monadic dependence alone.
 
 The finite-rank induction in Appendix~S cannot simply be applied to a
-dependent class. The \(2^d\) cuts of a chain with \(2^d-1\) positions,
+dependent class. For \(d\ge1\) the \(2^d\) cuts of a chain with
+\(2^d-1\) positions,
 from the empty to the full initial segment, have a decision tree of depth
 \(d\) by successive median queries. Their VC dimension is one, since a
 later member cannot occur without an earlier one. Their incidence graphs
@@ -2748,14 +3008,13 @@ decreasing finite rank in Proposition~\ref{prop:descent}.
 \section*{Appendix S. Structural sparsification and certificates}
 \addcontentsline{toc}{section}{Appendix S. Structural sparsification and certificates}
 
-This appendix proves the structural assertion used in
-Sections~\ref{sec:A5}--\ref{sec:A7} and~\ref{sec:D4}. Theorem~\ref{thm:encoding}
-encodes any prescribed FO relation on allowed sorts.
-Lemma~\ref{lem:local} shows that a fixed description is safe even
-when it passes on only a subclass. The direct enumeration in
-Section~\ref{sec:effective} defines what the prefix algorithm has
-to compute. Its elementary running-time estimate is separate
-from the bound of Theorem~\ref{thm:main}.
+Sections~\ref{sec:A5}--\ref{sec:A7} and~\ref{sec:D4} use the structural
+result proved here. Theorem~\ref{thm:encoding} encodes any prescribed
+FO relation on allowed sorts. Lemma~\ref{lem:local} guarantees sparsity
+even for a fixed description that passes on only a subclass. The direct
+enumeration in Section~\ref{sec:effective} specifies the output of the
+prefix algorithm. The elementary time estimate for that enumeration
+is separate from the bound of Theorem~\ref{thm:main}.
 
 \section{Logical setting and finite bounds}\label{sec:logic}
 
@@ -3190,7 +3449,7 @@ of one earlier sort is allowed.
 \item A sort of pairs from earlier sorts on a definable relation
 excluding a fixed \(K_{s,s}\) throughout \(\cK\) is allowed.
 \item A point may be presented by a list of \(k\) points of an earlier
-sort, where \(k\ge3t\) and \(t\ge1\). Every point must have a
+sort, where \(k\ge2t-1\) and \(t\ge1\). Every point must have a
 presentation. For each fixed set of \(t\) positions, agreement there
 between any two presentations implies equality of the presented
 points. Thus a definable partial function of that sublist recovers
@@ -3221,14 +3480,25 @@ would be independent. A product of \(s\) copies of each type over
 cross type. This violates the exclusion in an elementary extension.
 Thus at most one outside component is needed.
 
-For the list rule group the positions by supporting component, with
-one further group for \(M\). If a group has size at least \(t\),
-it suffices. Otherwise accumulate whole groups just until their
-size reaches \(t\). Their total is at most \(2t-2\), leaving at
-least \(t\) positions. The two sets of groups have independent
-defining data by Proposition~\ref{prop:real}. Both define the point,
-so it belongs to \(M\). This finishes the induction. Taking definable
-images of the product in Proposition~\ref{prop:real} gives the
+For the list rule, collect the finitely many supporting components
+of the entries outside \(M\). In each component choose a real block
+defining all its entries over \(M\). These blocks have product type.
+We use the following intersection property. If two subfamilies of
+blocks each define the point over \(M\), their common blocks already
+define it. Write the two definitions as
+\(f(a,b)=g(a,c)\), with \(a\) the common blocks and \(b,c\) the
+respective differences. Since \(b\perp_M(a,c)\), some \(b_0\) in
+\(M\) realizes this equality with both functions defined, by finite
+satisfiability. Thus \(f(a,b_0)\) suffices.
+
+If a component accounts for at least \(t\) entries, it defines the
+point. Otherwise deleting any one component leaves at least
+\(k-(t-1)\ge t\) entries, including any entries in \(M\).
+Consequently the point is definable over \(M\) with any one
+component omitted. Intersect these defining families successively.
+No component remains, so the point lies in \(M\), as it also
+does if all entries were in \(M\) to begin with. This finishes
+the induction. Taking definable images of the product in Proposition~\ref{prop:real} gives the
 assertion for tuples with disjoint support sets.
 
 For the converse on two outside points, suppose \(u\perp_M v\).
@@ -3242,6 +3512,14 @@ are preserved. It supports \(u\) and so is the original component
 by uniqueness. The same holds for \(b'\) and \(v\). The two new real
 tuples are independent, forcing these components to differ.
 \end{proof}
+
+The threshold \(2t-1\) is sharp for this rule alone. For \(t\ge2\)
+over a pure set, present every ordered pair \((u,v)\) by \(t-1\)
+copies of \(u\) followed by \(t-1\) copies of \(v\). Every \(t\)
+positions determine the pair. Yet the two functional projections
+on this sort would give a once-subdivided complete bipartite graph
+between disjoint sets of real points. A unary mark on the pairs
+could even specify an arbitrary binary relation.
 
 \section{Joint sparsity and finite invariant families}\label{sec:joint}
 
@@ -3612,7 +3890,7 @@ for each choice of object \(x_i\) against the remaining tuple as
 test, and let \(d=\max_i d_i\). Let \(L\ge1\) bound the ladder heights
 in all these orientations. Choose an odd \(k\) such that
 \begin{equation}\label{eq:k}
- k>\max\{3(2L+1),\,4L,\,2(L^2+L),\,dL+2,\,2^{d+1}L\}.
+ k>\max\{2(L^2+L),\,2^{d+1}L\}.
 \end{equation}
 All these choices are independent of the particular input. The
 length \(k\) is a list length and may greatly exceed the arity \(m\).
@@ -3627,8 +3905,8 @@ the sort \(P_i\). Replacing an argument in \(X_i\) by a point of
 \end{definition}
 
 These conditions are first-order since \(k,L\) are fixed. Any
-\(2L+1\) positions determine each majority, so \(P_i\) is allowed by
-the list rule. For \(S\subseteq [m]=\{1,\ldots,m\}\), write \(F_S\)
+\(2L+1\) positions determine each majority. Since \(k>4L\),
+the list rule applies with \(t=2L+1\). For \(S\subseteq [m]=\{1,\ldots,m\}\), write \(F_S\)
 for the relation obtained by promoting exactly the roles in \(S\).
 Here \(F_\varnothing=R\). The following lemma makes this prescription
 unambiguous.
@@ -3682,7 +3960,8 @@ at most \(2^{d+1}L\) choices are lost at each replacement, so
 If the object role was original, this contradicts its bound \(d_i\).
 Otherwise the resulting tree has depth \(d_i\). At each leaf at most
 \(d_iL\) members of a list presenting its realizing profile disagree
-somewhere along the path. At least two distinct members remain.
+somewhere along the path. At least two distinct members remain since
+\(k>2^{d+1}L\ge d_iL+1\).
 An original test distinguishes them by profile distinctness.
 Splitting each leaf by such a test gives an original tree of depth
 \(d_i+1\), again impossible.
@@ -4327,15 +4606,13 @@ arguments and diagonal entries.
 
 \section{Effective construction}\label{sec:effective}
 
-There are two different uses of the structural result. One can try
-descriptions on a given finite structure and accept the first that
-works there. Alternatively one can certify a single description on
-an entire theory. The former requires no class data. The latter
-will compute all choices in advance from numerical bounds. The
-comparison with the graph algorithms of~\cite[Theorems~1 and~41]{dgp}
-concerns the range of inputs, the sparsity guarantee and the data
-supplied to each procedure. We do not obtain their running-time
-exponents.
+On a nonempty finite input, local search accepts the first passing
+description without class data. The compiler uses numerical bounds
+to compute all choices in advance and certify one description for
+an entire theory. We compare these procedures with the graph algorithms
+of~\cite[Theorems~1 and~41]{dgp} in terms of input range, sparsity
+guarantees and required data. The faster implementation is in
+Section~\ref{sec:A6}.
 
 \subsection{Descriptions and a local first-order check}\label{sec:desc}
 
@@ -4357,7 +4634,7 @@ a function from it onto the new sort.
 \item Give a definable pair set on two earlier sorts, a positive
 integer \(s\) for its biclique exclusion and two projections from
 the new sort inducing a bijection onto that pair set.
-\item Give \(k,t\) with \(k\ge3t,\ t\ge1\), an earlier sort and a
+\item Give \(k,t\) with \(k\ge2t-1,\ t\ge1\), an earlier sort and a
 relation between new points and \(k\)-lists of earlier points.
 Require every new point to have a presentation. For each of the
 finitely many \(t\)-subsets of list positions, require agreement
@@ -5027,33 +5304,36 @@ edge set \(E\) be represented by sets \(S_v\) of size at most \(m\),
 so that adjacency across the bipartition depends only on the
 intersection of the two sets. Then
 \begin{equation}\label{eq:density}
-                         |E|\le 3^{2m}|V|.
+                         |E|\le (2+\sqrt{2})^m|V|.
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-Independently color each label left, right or shared with equal
-probabilities. Keep left vertices with no right label and right
+Pad each set to size \(m\) with private labels, preserving all
+cross intersections. Put \(p=\sqrt{2}-1\), so \(2p+p^2=1\).
+Independently color each label left, right or shared with
+probabilities \(p,p,p^2\), respectively. Keep left vertices with no right label and right
 vertices with no left label. Group the retained vertices by their
 exact set of shared labels. Within a group any opposite pair has
 intersection precisely that shared set. Thus the graph inside the
 group is complete bipartite or empty. In the complete case at least
-one side has size at most one by \(4\)-cycle exclusion. Altogether
-there are at most \(|V|\) edges inside groups.
+one side has size at most one by \(4\)-cycle exclusion. Thus the
+edge count inside groups is at most the number of retained vertices,
+whose expectation is \((p+p^2)^m|V|\).
 
 For an edge \(uv\) from left to right, assign every label in the
 intersection the shared color, every label in \(S_u\setminus S_v\)
 the left color and every label in \(S_v\setminus S_u\) the right
-color. This event has probability \(3^{-|S_u\cup S_v|}\ge 3^{-2m}\)
-and makes the edge count inside a group. Summing the probabilities
-gives \(3^{-2m}|E|\le |V|\).
+color. This event has probability \(p^{2m}\), since each shared
+label contributes two powers of \(p\). It places the edge inside
+a group. Hence \(p^{2m}|E|\le(p+p^2)^m|V|\), giving the claim.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:obstruction}]
 The constructed class has height two and the stated direct hosts,
 and Lemma~\ref{lem:example-stable} proves its monadic stability.
 For any fixed templates take \(d\ge 2bc\) also satisfying
-\(d>2\cdot 3^{2m}\). The base graph is \(C_4\)-free and
+\(d>2(2+\sqrt{2})^m\). The base graph is \(C_4\)-free and
 \[
                          |E_d|=d|V(B_d)|/2.
 \]
@@ -5064,8 +5344,10 @@ is independent of quantifier rank and of the choice of marks.
 At height one the disjoint-block description itself gives a removal
 round. Mark one row in each nonempty block, use its copy as the label,
 and test equality of row neighborhoods and membership of a column
-in the marked row. Each vertex is incident with at most one label on
-its side. Thus the failure at height two is sharp. Merely hitting
+in the marked row. A first-order guard checks that each nonempty
+row neighborhood has exactly one marked representative and that no
+empty row is marked. Set both incidences to empty if the guard fails.
+Each vertex is incident with at most one label on its side. Thus the failure at height two is sharp. Merely hitting
 every old ladder would not ensure success, since the residual may
 contain new ones.
 \end{proof}
@@ -5138,94 +5420,43 @@ form a matching together.
 \end{proof}
 
 The base graphs \(B_d\) survive twin reduction in the \(C_4\)-free
-case of Proposition~\ref{prop:twins}. Their unbounded degree is
+case of Proposition~\ref{prop:twins}. Their unbounded average degree is
 precisely what contradicts the density bound for fixed templates.
 
 \section*{Scope of the finite checks}
 \addcontentsline{toc}{section}{Scope of the finite checks}
-The companion program \texttt{verify.py} runs 25 groups of finite
-checks using only the Python standard library. The printed labels
-refer to the sections above. The output reports instance counts,
-ranks and minor orders. Run with assertions enabled.
+The companion \texttt{verify.py} checks finite instances using the
+Python standard library. Run it with assertions enabled.
 \begin{verbatim}
-OMP_NUM_THREADS=1 python3 -IB -W error verify.py
+OMP_NUM_THREADS=1 python3 -B -W error verify.py
 \end{verbatim}
 
-\paragraph{Sparsification and model checking.}
-The graph tests check the covering order, cluster overlap, nested
-deletions, the distance identity after deletion, signed near and
-far clauses (including negative tests on four points) and trace
-prediction by rank. The representative test compares interval search
-with enumeration for all \(21{,}147\) partial equivalences on the
-eight Boolean triples. The slice tests cover all binary, ternary
-and four-argument tables on two elements and additional larger
-examples. The shared-query test reuses one binary encoding under
-eight choices of query marks per instance. The exponent recurrence
-is checked through arity \(100\).
+For the graph evaluator the program compares interval updates with
+direct weighted pair selection, including repeated ball traces on a
+subset. It tests the covers and deletion
+identities, and compares localized clauses with direct evaluation.
+It checks representative search, including restriction to selected
+quotient classes, against exhaustive enumeration. The prefix tests
+include repeated entries, nullary slices and reuse of an encoding
+under changing unary marks.
 
-\paragraph{Ordered hosts and obstructions.}
-Tests for Section~\ref{sec:B} recover graphs by selecting cells and
-directed entries, compare branching against exhaustive minimal hitting
-sets, enumerate increasing parent arrays on one through six points
-and check both fiber constructions and selection of distinct codes.
-The permutation test uses prepared tables after thinning through
-order six. On every four-vertex graph the program compares greedy
-costs with interval optimization, bounds refinement sizes and checks
-coarsening under adjacent mergers. In seven ordered stars with isolates
-on \(0,\ldots,2m\), vertex zero sees exactly the odd vertices.
-Including both order directions gives five colors. The center costs
-\(m\) at threshold two and every singleton costs zero at six.
-The matching word tests cover all merger histories on every four-vertex
-graph and on selected directed examples. They check decoding and
-contraction, including partners still at singleton positions.
+For ordered hosts it checks finite separator and order decompositions,
+private chains, grid selections, and the matching decoder through
+contraction histories. An ordered star with isolated vertices tests
+why the richness threshold must exceed the color count even for a
+singleton row. The directional splitting tests concern the finite
+guard and cancellation tables only.
 
-Further tests check the partite power for a pair of slots, every
-completion of the three fixed bits in the nine-entry comparison
-table and cancellation by a reference row. They construct the leaf
-matching for every graph and increasing tree order on four vertices.
-Port tables recover all ternary relations on two points, including
-repetitions. On four and five elements at arities two through four,
-the program checks singleton tuple encodings and the fiber counts
-and majority recovery of \(S\) under every permitted list replacement
-for a fixed \(S\). The initial-segment tests check median splits
-through depth eight and compute exact ranks through depth four.
-
-\paragraph{Structural encoding.}
-
-The program checks finite instances of
-the support partition and majority inequalities. For the two group
-profiles in each role of Example~\ref{ex:ternary} it compares every
-possible last promotion at each subset of roles and computes the
-exact decision-tree ranks of the resulting tables. A separate
-four-argument test uses \(R((g,u),h,v,w)\) given by \(g=h\) and
-\(u+v+w\ne0\) modulo \(17\), with two group labels. For both full
-group lists and every replacement of one member by an outsider
-(\(580\) lists in all), the program checks distinctness, at most two
-minority votes per test and agreement with the original majority
-profile. The component tests check conditional intersection claims
-on small graphs, using equal boundaries to select candidate copies.
-Equal boundaries alone do not certify a swap or prove agreement.
-
-For the two explicit order-nine minor models from
-Propositions~\ref{prop:incidence} and~\ref{prop:forests}, the program
-checks disjointness, internal reachability from the given centers
-within radii one and two respectively, and contact between every
-pair of branches. It also checks the complete Gaifman graph and
-recovered partition on twenty points in Proposition~\ref{prop:gaifman}.
-
-Further tests decode ordered four-argument queries, including
-repeated entries, and check diagonal predicates, nullary marks and
-the empty case. Varying the left marks on one host tests the final
-irreflexive symmetric edge formula on all \(512\) binary relations
-on three elements. Exactly the eight simple graphs are preserved.
-On all ternary tables on a two-element universe
-the program selects from three specified descriptions and recovers
-the true tuples through graph projections.
-The program implements finite examples and identities. The general
-encoder, FO compilation, elementary extensions, thinning arguments
-and asymptotic estimates require the mathematical proofs above.
-Passing these checks supplies no formal proof of the universal
-statements.
+For the structural construction the program checks the list threshold
+on support partitions, computes the ranks in Example~\ref{ex:ternary},
+and tests simultaneous majorities and conditional contact assertions.
+Equality of component boundaries alone does not certify a swap.
+Further examples test minor witnesses, graph decoding, list
+prefixes and their replacements at every nontrivial length on
+small universes, and local search through a finite set of descriptions.
+The program does not implement the general encoder or compiler.
+The arguments for elementary extensions, infinite families and
+asymptotic costs are mathematical proofs in the text.
 
 \section*{Acknowledgments and AI Assistance Disclosure}
 
@@ -5302,6 +5533,18 @@ Decomposing graphs into stable and ordered parts.
 Preprint, \href{https://arxiv.org/abs/2505.00594v2}{arXiv:2505.00594v2},
 December 31, 2025. Section and conjecture numbers refer to this version.
 
+\bibitem{cw}
+Bernard Chazelle and Emo Welzl.
+\href{https://doi.org/10.1007/BF02187743}{Quasi-optimal range searching
+in spaces of finite VC-dimension}.
+\emph{Discrete \& Computational Geometry} 4, 467--489, 1989.
+
+\bibitem{cm}
+M\'onika Csik\'os and Nabil H. Mustafa.
+Low-Crossing Spanning Paths via Quasi-Uniform Sampling and their
+Applications. \href{https://arxiv.org/abs/2610.32806v1}{arXiv:2610.32806},
+October 23, 2026.
+
 \bibitem{focs}
 J. Dreier, I. Eleftheriadis, N. M\"ahlmann, R. McCarty,
 M. Pilipczuk and S. Toru\'nczyk.
@@ -5359,7 +5602,7 @@ classes, via UDTFS.
 \href{https://arxiv.org/abs/2612.26832v1}{arXiv:2612.26832v1},
 December 16, 2026.
 
-\bibitem{gpt}
+\bibitem{stabletww}
 Jakub Gajarsk\'y, Micha{\l} Pilipczuk and Szymon Toru\'nczyk.
 \href{https://doi.org/10.1145/3531130.3533356}{Stable graphs of
 bounded twin-width}. In \emph{LICS 2022}, article 39. ACM, 2022.
@@ -5376,11 +5619,24 @@ Regularity and positional games.
 \emph{Transactions of the American Mathematical Society} 106,
 222--229, 1963.
 
+\bibitem{le}
+Linh V. H. Le.
+\href{https://hexagonmath.org/2612.04127v2}{Existential-Positive
+Sparsification of Partially Reflexive Monadically Dependent Graph Classes}.
+Hexagon preprint 2612.04127, December 19, 2026.
+
 \bibitem{littlestone}
 Nick Littlestone.
 \href{https://doi.org/10.1007/BF00116827}{Learning quickly when
 irrelevant attributes abound: A new linear-threshold algorithm}.
 \emph{Machine Learning} 2, 285--318, 1988.
+
+\bibitem{ep}
+Nikolas M\"ahlmann and Sebastian Siebertz.
+\href{https://doi.org/10.4230/LIPIcs.LICS.2026.67}{Existential Positive
+Transductions of Sparse Graphs}.
+In \emph{LICS 2026}, LIPIcs 380, article 67, 2026.
+Full version \href{https://arxiv.org/abs/2601.15890}{arXiv:2601.15890}.
 
 \bibitem{mt}
 Adam Marcus and G\'abor Tardos.
@@ -5414,28 +5670,41 @@ Schloss Dagstuhl, 2021.
 Qian Peng and Peiwei Wu.
 \href{https://doi.org/10.5281/zenodo.25781701}{Sparsification of
 Monadically Stable Graph Classes by First-Order Transductions}.
-Zenodo preprint, v1.0.0, 2026.
+Zenodo preprint, 2026. DOI 10.5281/zenodo.25781701.
 
 \bibitem{pw2}
 Qian Peng and Peiwei Wu.
 \href{https://doi.org/10.5281/zenodo.25782520}{Constructive
 Sparsification of Monadically Stable Relational Structures by
 First-Order Transductions}.
-Zenodo preprint, v2.0.0, 2026.
+Zenodo preprint, 2026. DOI 10.5281/zenodo.25782520.
 
 \bibitem{pw201}
 Qian Peng and Peiwei Wu.
 \href{https://doi.org/10.5281/zenodo.25784689}{Constructive
 Sparsification of Monadically Stable Relational Structures by
 First-Order Transductions}.
-Zenodo, v2.0.1, 2026.
+Zenodo preprint, 2026. DOI 10.5281/zenodo.25784689.
 
 \bibitem{pw300}
 Qian Peng and Peiwei Wu.
 \href{https://doi.org/10.5281/zenodo.25786953}{Class-Independent Polynomial
 Sparsification of Monadically Stable Relational Structures and
 Tree-Order Obstructions}.
-Zenodo preprint, v3.0.0, 2026.
+Zenodo preprint, 2026. DOI 10.5281/zenodo.25786953.
+
+\bibitem{pw301}
+Qian Peng and Peiwei Wu.
+\href{https://doi.org/10.5281/zenodo.25788535}{Class-Independent Polynomial
+Sparsification of Monadically Stable Relational Structures and
+Tree-Order Obstructions}.
+Zenodo preprint, 2026. DOI 10.5281/zenodo.25788535.
+
+\bibitem{pwsep}
+Qian Peng and Peiwei Wu.
+\href{https://doi.org/10.5281/zenodo.25785913}{Refutation of
+Property-Preserving First-Order Transduction Sparsification}.
+Zenodo preprint, 2026. DOI 10.5281/zenodo.25785913.
 
 \bibitem{pt}
 Wojciech Przybyszewski and Szymon Toru\'nczyk.

@@ -1,5 +1,5 @@
-cff-version: 1.2.0
-message: "Cite the preprint for the results and this software for the finite checks. Specify v3.0.1 with the Zenodo Concept DOI for the series. The version DOI in references identifies v3.0.0."
+cff-version: "3.0.2"
+message: "Cite the preprint for the results and this software for the finite checks. The Concept DOI identifies the series. The references identify earlier archived manuscripts."
 type: software
 title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
 authors:
@@ -10,7 +10,6 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "3.0.1"
 date-released: "2026-12-30"
 doi: "10.5281/zenodo.25781700"
 repository-code: "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification"
@@ -24,7 +23,6 @@ preferred-citation:
       given-names: "Peiwei"
   journal: "Zenodo preprint"
   year: 2026
-  version: "3.0.1"
   collection-doi: "10.5281/zenodo.25781700"
 references:
   - type: article
@@ -36,17 +34,26 @@ references:
         given-names: "Peiwei"
     journal: "Zenodo preprint"
     year: 2026
-    version: "3.0.0"
+    version: "3.0.2"
     doi: "10.5281/zenodo.25786953"
+  - type: article
+    title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
+    authors:
+      - family-names: "Peng"
+        given-names: "Qian"
+      - family-names: "Wu"
+        given-names: "Peiwei"
+    journal: "Zenodo preprint"
+    year: 2026
+    version: "3.0.2"
+    doi: "10.5281/zenodo.25788535"
 abstract: >-
-  The companion program checks 25 groups of finite instances and identities
-  for the sparsification algorithm and the results on tree orders. The
-  manuscript proves a class-independent polynomial exponent at fixed
-  arity for encoding and first-order model checking on monadically stable
-  classes. It gives arity-dependent query lower bounds, characterizes
-  order families for graphs with private linear orders, treats bounded
-  twin-width via a direct ordered matching construction and extends
-  sparse tree-ordered covers to monadically stable reducts under joint
+  The companion program checks finite instances of interval updates,
+  representative enumeration, graph decoding, tree orders and rank descent.
+  The manuscript gives deterministic encoding and first-order model checking
+  in time O((n+2)^(a+1+epsilon)) for every positive epsilon at fixed
+  arity bound a of at least two on monadically stable classes. It treats
+  private chains, ordered matchings and tree-ordered covers under joint
   monadic dependence.
 keywords:
   - monadic stability

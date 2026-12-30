@@ -2,7 +2,6 @@
   "title": "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "3.0.1",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -14,7 +13,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "For each finite relational vocabulary of arity at most a, with a at least two, we give a deterministic encoder. For each monadically stable input class, the marked simple graphs it produces lie in one nowhere dense class depending on that input class. A finite palette and a copying-free first-order decoder suffice for the class. The encoder uses no class advice and runs in time O((n+2)^(a+14)) on n elements, with class and vocabulary in the constant. Vertex and edge counts are O((n+2)^(1+epsilon)) for every positive epsilon. First-order model checking has the same time exponent, with effective parameter dependence given computable ladder bounds. Dense tables and unindexed tuple lists give arity-dependent worst-case probe bounds for deterministic encoders. For a nowhere dense base class with at least one nonempty graph, we characterize the hereditary families of tree orders sufficient for graphs with a private linear order at each vertex. For binary vocabularies we give a direct ordered matching construction for the characterization of bounded twin-width by linear orders. Under joint monadic dependence we extend the equivalence of nowhere dense graph and matching covers with arbitrary tree orders to hosts with monadically stable relational reducts. The existence of such covers for all monadically dependent hereditary graph classes is open.",
+  "description": "For every finite relational vocabulary of maximum arity at most a, where a is at least two, a deterministic encoder runs in time O((n+2)^(a+1+epsilon)) for every positive epsilon on each monadically stable class. It takes only the n-element input. For each class the marked simple graphs lie in one nowhere dense class and admit a finite palette and a copying-free first-order decoder. Vertex and edge counts are O((n+2)^(1+epsilon)). The algorithm shares graph preprocessing across unary assignments and enumerates incident pairs by interval queries. First-order model checking has the same time bound for each fixed sentence, with effective constants given computable ladder bounds. On suitable monadically stable classes deterministic exact algorithms may need to probe every bit of a dense table or every tuple of a duplicate-free list in arbitrary order, even for fixed first-order sentences. The latter bound holds at every nontrivial length given the universe size, arity, tuple count and whole-tuple probes only. For nowhere dense base classes containing a nonempty graph, we characterize the hereditary families of tree orders that suffice for jointly monadically dependent covers of graphs with a private chain at every vertex. We give a direct ordered matching construction for binary structures of bounded twin-width. Under joint dependence and unrestricted tree orders allowing induced suborders, monadically stable relational reducts, nowhere dense graph reducts and matching reducts yield equivalent covers.",
   "keywords": [
     "monadic stability",
     "first-order transductions",
@@ -36,7 +35,7 @@
       "resource_type": "software"
     },
     {
-      "identifier": "10.5281/zenodo.25786953",
+      "identifier": "10.5281/zenodo.25788535",
       "relation": "isNewVersionOf",
       "scheme": "doi",
       "resource_type": "publication-preprint"
@@ -49,5 +48,6 @@
     }
   ],
   "license": "cc-by-4.0",
-  "access_right": "open"
+  "access_right": "open",
+  "version": "3.0.2"
 }
