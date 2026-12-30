@@ -1,0 +1,1594 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{linkink}{RGB}{26,49,70}
+\usepackage[hypertexnames=false,hyperfootnotes=false,colorlinks=true,
+  linkcolor=linkink,citecolor=linkink,urlcolor=linkink]{hyperref}
+\hypersetup{
+  pdftitle={Sparsification of Monadically Stable Graph Classes by First-Order Transductions},
+  pdfauthor={Qian Peng and Peiwei Wu}
+}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{mainthm}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{theorem}[lemma]{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\DeclareMathOperator{\tp}{tp}
+\DeclareMathOperator{\lca}{lca}
+\newcommand{\XOR}{\mathbin{\mathrm{XOR}}}
+
+\title{Sparsification of Monadically Stable Graph Classes by First-Order Transductions}
+\author{Qian Peng\thanks{Corresponding author: \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}} \and Peiwei Wu}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that every monadically stable class of finite simple graphs is
+contained, up to isomorphism, in the image of one nowhere dense class
+under a single first-order transduction. We form a bounded hierarchy of
+row and column profiles by taking majorities with few exceptions at each
+coordinate. At each pair of levels, a first-order formula predicts the
+relation from higher levels with a biclique-free error. The proof uses
+projections of tuple quotients into elementary submodels and an
+alternating sum that forces agreement on a shared visible type. We prove
+nowhere density for the union of the error relations and the links to
+the output vertices. The decoder uses unary predicates and needs no
+copying. We also exhibit a monadically stable class of ladder height two
+on which no fixed number of rounds of marked rectangle removal with
+copied vertex labels and biclique-free incidences reduces the height to
+one.
+\end{abstract}
+
+\section*{Introduction}
+
+A first-order formula can turn a sparse graph into a dense one. For
+example, join two distinct leaves of a star whenever they have a common
+neighbor. The resulting cliques have unbounded order, yet one formula
+recovers each of them from a tree. We ask which classes admit a uniform
+description of this kind when the host graphs must be nowhere dense.
+
+A \emph{first-order transduction} may first take a fixed finite number
+of tagged copies of a graph, with links between copies of the same
+vertex. It may assign finitely many unary predicates arbitrarily and
+then use fixed first-order (FO) formulas to select the output vertices
+and define their edges. We take the edge relation to be symmetric and
+irreflexive. The class \(T(\mathcal{D})\) consists of all possible outputs on
+members of \(\mathcal{D}\), allowing all assignments of the predicates.
+
+The \emph{half-graph} of order \(m\) has two disjoint independent sets
+\(a_1,\ldots,a_m\) and \(b_1,\ldots,b_m\), with \(a_i b_j\) an edge
+exactly when \(i\le j\). A class is \emph{monadically stable} if no single
+FO transduction of it contains all finite half-graphs.
+
+A \emph{depth-\(r\) minor} of a graph has a model consisting of disjoint
+nonempty connected branch sets, one per minor vertex, with a connecting
+edge for each minor edge. Each branch set has a center from which every
+vertex in the set can be reached in at most \(r\) steps \emph{inside}
+the set. A class is \emph{nowhere dense} if, for every integer \(r\ge 0\),
+the orders of its depth-\(r\) clique minors are uniformly bounded.
+A class covered by a first-order transduction of a nowhere dense class
+is called \emph{structurally nowhere dense}.
+
+\begin{mainthm}[Sparsification]\label{thm:main}
+Let \(\mathcal{C}\) be any class of finite simple graphs. Suppose that no fixed
+first-order transduction of \(\mathcal{C}\) contains all finite half-graphs.
+Then there exist a single nowhere dense graph class \(\mathcal{D}\) and a
+single first-order transduction \(T\) such that, up to isomorphism,
+\[
+                         \mathcal{C}\subseteq T(\mathcal{D}).
+\]
+The transduction \(T\) can be chosen without copying.
+\end{mainthm}
+
+\paragraph{Background.}
+This is the sparsification conjecture formulated by Ossona de
+Mendez~\cite[Conjecture~3.1]{om21}. The order patterns in the hypothesis
+come from stability theory~\cite{shelah}. Baldwin and Shelah studied
+stability under expansions by unary predicates~\cite{bs}. The role of
+finite satisfiability in such expansions is related to work of Braunfeld
+and Laskowski on monadic NIP~\cite{bl}. On the graph side, Ne\v{s}et\v{r}il
+and Ossona de Mendez developed the theory of sparse classes via shallow
+minors~\cite{sparsity}. Earlier work on transductions treats the case
+of bounded rankwidth~\cite{rankwidth}. Dreier, M\"ahlmann, Siebertz and
+Toru\'nczyk characterized monadic stability of graph classes by
+flip-flatness~\cite{flatness}. These references give historical context.
+The proof of Theorem~\ref{thm:main} is self-contained. It uses ordinary
+set theory with choice and no further hypothesis on \(\mathcal{C}\).
+
+\paragraph{Proof strategy.}
+View adjacency as a matrix between two tagged copies of the vertex set.
+One might try to remove a union of rectangles and induct on the largest
+triangular order pattern left in the matrix. In Section~\ref{sec:obstruction},
+Theorem~\ref{thm:obstruction} shows that even a fixed number of rounds with
+marked copies of vertices as labels and biclique-free incidences can fail
+at height two.
+
+Instead, we adjoin successive levels of rows and columns. A point on a
+new level records a majority profile of a list on the preceding level,
+with few exceptions at every coordinate. A ladder bound limits the number
+of levels. For any pair of levels, we hide that block of the matrix and
+predict it from the other blocks weakly above it in both coordinates.
+The exclusive OR of the prediction and the true block excludes a fixed
+biclique. Storing this error allows exact recovery in descending order
+of the sum of the level indices.
+
+Two issues determine the proof. First, a profile can be an equivalence
+class of tuples, whereas the arbitrary unary predicates in the hypothesis
+live on graph vertices. Sections~\ref{sec:logic}--\ref{sec:projection}
+show how dependence among real vertices controls all profiles. Second,
+two large rectangles with the same visible pair type might appear to
+require opposite predictions. Sections~\ref{sec:comparison}
+and~\ref{sec:predictor} put both predictions on a common visible structure
+and use a finite alternating sum to force agreement.
+Section~\ref{sec:host} proves nowhere density for the entire graph of
+errors and links to the output vertices, without assuming any bound on
+the supply of tuples in the host.
+
+\section{Logical preliminaries}\label{sec:logic}
+
+\begin{definition}
+A \emph{ladder} of size \(m\) for a binary predicate \(R\) on two
+sorts consists of lists of rows \(a_i\) and columns \(b_j\) such that
+\[
+                  R(a_i,b_j)=[i\le j]\qquad(1\le i,j\le m).
+\]
+Brackets denote truth values in \(\{0,1\}\). The \emph{ladder height}
+is the supremum of the sizes, taken to be zero for the empty relation.
+For a graph we use adjacency between two tagged copies of its vertices.
+\end{definition}
+
+Positions within either list are necessarily distinct, since their
+patterns on the opposite list differ. Rows and columns may themselves
+be tuples. Unbounded strict, reversed or complemented order patterns
+are equivalent to unbounded ladders. One can reverse the indices or take
+interleaved subsequences, shifting one list by one place to change the
+diagonal convention.
+
+\subsection{Compactness and homogeneous sequences}
+
+\paragraph{Ultrafilters.}
+A family of sets with the finite intersection property extends to an
+ultrafilter. Well order the subsets of the ground set. At each step add
+the current set or its complement so as to preserve the finite
+intersection property. If both choices failed, their two finite
+obstructions together would violate the property. At limit steps take
+unions, and finally close under finite intersections and supersets.
+Call a set \emph{large} if it belongs to the ultrafilter. The limit of
+a bit-valued function along the ultrafilter is the unique bit with
+large inverse image.
+
+\paragraph{Compactness.}
+A collection of first-order sentences has a model if each finite part
+has a model. Choose one model for every finite part and an ultrafilter
+on the index set containing the upper cone of each finite part. These
+cones have the finite intersection property. In the product identify
+functions agreeing on a large set, evaluate functions pointwise, and
+interpret relations by truth on a large set. Induction on formulas
+gives the same rule for every formula. Boolean operations use the
+ultrafilter laws. For an existential quantifier, choose witnesses
+pointwise wherever they exist and arbitrary values elsewhere.
+This proves the assertion. We can represent sorts, including empty
+ones, by unary tags on one nonempty universe and relativize all sorted
+quantifiers.
+
+\paragraph{Elementary submodels.}
+For structures \(M,B\), write \(M\preceq B\) if \(M\) is a substructure
+of \(B\) and all formulas with parameters in \(M\) have the same truth
+value in \(M\) and \(B\). The \emph{elementary diagram} of \(M\)
+consists of all its true
+sentences with constants naming its elements. The interpretations of
+these constants in any model of the diagram give an elementary
+embedding. We identify the resulting copy with \(M\).
+The \emph{complete type} \(\tp(a/M)\) of a tuple is the set of formulas
+with parameters in \(M\) true of it, including negations. Every finite
+part of a type realized over an elementary submodel has a witness in
+that submodel, by existentially quantifying the tuple in the conjunction.
+The union of an increasing elementary chain is an elementary extension
+of every stage. This follows by induction on formulas, taking existential
+witnesses in later stages.
+
+\paragraph{Ramsey thinning.}
+For fixed tuple length, finite color set and target size, every coloring
+of the increasing tuples of a sufficiently large ordered set has a
+homogeneous subset of the target size. First prove the infinite version
+on a sequence by induction on tuple length, starting with infinite
+pigeonholing. Choose a first element and thin the infinite remainder
+using the induction hypothesis for the coloring obtained by prefixing
+that element. Repeat inside the remainder. Infinitely many of the
+successive first elements have the same resulting color and form the
+desired subsequence. If the finite assertion failed, the bad colorings
+of arbitrarily long initial segments would form a finitely branching
+tree under restriction. Starting at the root, always choose a child with
+arbitrarily long extensions. The infinite branch contradicts the infinite
+assertion. Successive thinning handles finitely many colorings. In
+particular a sufficiently large finitely colored bipartite rectangle
+has a monochromatic subrectangle of any prescribed size. Pair the two
+lists by index, color increasing index pairs by the two cross colors
+in both directions, then separate an early and a late interval.
+
+\paragraph{Witness functions.}
+In a finite or countable language add a function for each existential
+formula that chooses a witness when one exists and an arbitrary value
+otherwise. Repeat this for formulas in the growing language.
+The hull of a nonempty set under the functions is elementary, by formula
+induction using the function for each existential quantifier. We discard
+these auxiliary choices before applying stability.
+
+\begin{lemma}[Passage to a sequence]\label{lem:sequence}
+Suppose that every finite part of a list of requirements on increasing
+subtuples holds on arbitrarily long sequences of tuples in finite
+structures, and that the requirements survive passage to subsequences.
+There is a model of the common theory of the finite structures with an
+order-indiscernible sequence satisfying all requirements, indexed by
+an initial segment \(I\) of order type \(\omega\) followed by \(p<q\).
+We may work in the expansion by witness functions.
+
+Let \(M\) be the hull of the tuples on \(I\). For tuples \(a_p,b_q\)
+given by fixed terms at the indicated positions, \(\tp(a_p/Mb_q)\)
+is finitely satisfiable in \(M\). A term taking distinct values at
+distinct indices has its values at \(p,q\) outside \(M\). A term taking
+distinct values on distinct increasing pairs has its value at
+\((p,q)\) outside \(M\).
+\end{lemma}
+
+\begin{proof}
+Order-indiscernibility requires increasing subtuples of equal length to
+have the same complete type in the expanded language. For a finite list
+of these conditions, use the truth vectors of the finitely many formulas
+as colors and apply finite Ramsey thinning. The original requirements
+persist. Compactness, with constants for the sequence and the common
+theory included throughout, yields the claimed model.
+
+For a finite list of formulas in \(\tp(a_p/Mb_q)\), express its
+parameters from \(M\) by terms on finitely many indices in \(I\).
+Replace \(p\) by a position in \(I\) after all those indices. The
+order is preserved, so the resulting tuple in \(M\) witnesses the list.
+Likewise equality of a specified value at \(p\), at \(q\), or at
+\((p,q)\) with a term on finitely many earlier positions would force
+the same equality at all sufficiently late positions or increasing
+pairs. This contradicts the respective distinctness condition.
+\end{proof}
+
+\subsection{From singleton transductions to stability for tuples}
+
+\begin{lemma}[Tuple stability]\label{lem:tuples}
+For any fixed finite palette of arbitrarily interpreted unary colors
+and any FO formula \(\phi(\bar x,\bar y)\), the corresponding matrices
+on colored members of \(\mathcal{C}\) have a uniform ladder bound. A fixed
+finite list of element parameters is allowed.
+\end{lemma}
+
+\begin{proof}
+Use singleton colors to name parameters. Suppose some formula has
+unbounded ladders and minimize the sum of the two positive tuple lengths
+over all formulas and palettes.
+
+For two singletons, thin the lists by the two equality bits between
+opposite sides at different indices, using Ramsey on increasing pairs.
+Neither bit can be constantly true on three indices, since there are
+no repetitions within either list. Taking odd positions on the first
+side and even positions on the second gives disjoint lists with the
+required order pattern. Two unary marks select the lists. A fixed
+formula puts exactly the tested relation across them, with its transpose
+in the other direction and no edges within either side. Restricting to
+any desired size gives the prohibited transduction.
+
+Otherwise, transpose and reverse both lists if needed so that the
+columns have the form \((b_j,z_j)\) with \(b_j\) nonempty and \(z_j\)
+a singleton. Write \(a_i\) for the row tuples. For distinct \(i,j,k\),
+thin by Ramsey so that the truth of
+\[
+                           \phi(a_i,b_j,z_k)
+\]
+depends only on their order. We can use the same order table on
+arbitrarily long lists, since there are only finitely many tables.
+Two orders differing by an adjacent interchange must have the same bit.
+Otherwise fix the third index at the appropriate extreme, name its
+tuple, and vary the other two indices on interleaved positions. This
+gives unbounded order patterns in smaller total arity. Adjacent
+interchanges connect all six orders, so they have a common bit \(e\).
+
+Use disjoint interleaved index lists for the rows and columns. Mark the
+set of \(z_k\) on the column list by a new unary predicate \(Z\).
+For the selected \(a_i,b_j\) we have
+\[
+ \exists z\,\bigl(Z(z)\land [\phi(a_i,b_j,z)\ne e]\bigr)
+               \quad\Longleftrightarrow\quad
+                      \phi(a_i,b_j,z_j)\ne e .
+\]
+Every column index \(k\ne j\) gives \(e\), since it is also different
+from \(i\). The displayed test thus gives an order pattern or its
+complement in smaller total arity, a contradiction.
+\end{proof}
+
+We call the property in Lemma~\ref{lem:tuples} \emph{stability}.
+In a fixed language the bounds pass to any model of the theory common
+to the inputs, since exclusion of a given ladder size is a sentence.
+
+\paragraph{Finite marks in a limit model.}
+We will sometimes add one more \emph{finite} unary mark to such a model
+to obtain a finite order pattern. Existence of the pattern with the
+mark can be expressed in the old language by existentially listing the
+marked elements and any parameters, and replacing the mark by a
+disjunction of equalities. If the sentence holds in a model of the
+common theory, it holds on some finite input, since otherwise its
+negation would be common. We apply this separately to each size with
+the same formula testing the pattern. We need no transfer principle
+for arbitrary infinite new predicates on a limit model.
+
+\paragraph{Tuple quotients.}
+We use finitely many additional sorts given by definable sets of
+fixed-length tuples modulo definable equivalences. All relations of
+the resulting \emph{full language} have FO definitions on representatives
+respecting these equivalences. Substituting representatives, translating
+equality by equivalence and relativizing quantifiers translates every
+formula back to a graph formula. Stability therefore holds in the full
+language. The sorts retain these descriptions in models of the common
+theory, since existence of representatives, the equality conditions and
+the defining clauses are first-order sentences. We keep the original
+graph sort, whose vertices we call \emph{real}. We make no assertion of
+stability under arbitrary new colors on the quotient sorts.
+
+\section{Independence over a model}\label{sec:independence}
+
+Let \(B\) be a model of the common theory in the full language of
+Section~\ref{sec:logic} and let \(M\preceq B\).
+For a tuple \(a\) in \(B\), choose an ultrafilter
+\(\lambda\) on tuples of the corresponding sorts in \(M\) containing
+the traces in \(M\) of all formulas of \(\tp(a/M)\). This is possible
+by finite satisfiability. For \(a,b\) with ultrafilters \(\lambda,\mu\),
+define the \emph{product type} \(\tp(a/M)\otimes\tp(b/M)\) by assigning
+to each formula \(\phi\) over \(M\) the bit
+\[
+                \lim_{u\to\lambda}\lim_{v\to\mu}\phi(u,v).
+\]
+Finite intersections give consistency with the elementary diagram.
+
+\subsection{Commuting limits and definable traces}
+
+\begin{lemma}\label{lem:limits}
+For a bit matrix with bounded order patterns, row and column ultrafilter
+limits commute. For a row ultrafilter \(\lambda\), the function
+\[
+                 d(v)=\lim_{u\to\lambda}\phi(u,v)
+                     \qquad(v\in M)
+\]
+on the columns is a Boolean combination of finitely many instances
+\(\phi(u_s,v)\) with \(u_s\) in the row set of \(M\).
+\end{lemma}
+
+\begin{proof}
+If the displayed product bit is \(e\) and the reverse bit is \(1-e\),
+choose successively a row \(u_i\) with inner column limit \(e\) giving
+\(1-e\) on earlier columns, then a column \(v_i\) with inner row limit
+\(1-e\) giving \(e\) on all rows chosen so far. Each choice requires a
+finite intersection of large sets in the appropriate ultrafilter.
+The resulting matrix has bit \(e\) for \(i\le j\) and \(1-e\) otherwise,
+an unbounded order pattern.
+
+If no finite row set determined \(d\), then for each finite row set
+\(S\) there would be two columns \(v^0_S,v^1_S\) agreeing on \(S\)
+with \(d(v^b_S)=b\). Take an ultrafilter on the finite row sets
+containing all upper cones. Its images under the two column choices
+are column ultrafilters that agree in their limits on every row, yet
+disagree on \(d\). This contradicts commutation. Dependence on a finite
+pattern gives the asserted Boolean combination.
+\end{proof}
+
+Putting each ultrafilter innermost shows that the product bit depends
+only on the two types over \(M\). In an extension the value \(d(b)\)
+of the formula supplied by Lemma~\ref{lem:limits} is precisely that
+bit, by taking the column limit last. The matrix argument itself needs
+only a bound on order patterns for the single matrix in question.
+
+\paragraph{Finite products.}
+Adjacent limits commute in a product of any finite length. Fix values
+in \(M\) for the outer variables. Integrating out the innermost block
+one variable tuple at a time gives an \(M\)-definable predicate by
+Lemma~\ref{lem:limits}. The two adjacent limits therefore act on a
+formula and commute. This proves symmetry under simultaneous reordering
+of the factors and their variables.
+
+An iterated limit on an ordered list of factors itself gives an
+ultrafilter on tuples in \(M\), by declaring a set large when its
+indicator has limit one. The intersection and complement laws follow
+from those of the individual factors. This gives finite consistency and
+allows consecutive factors to be grouped into one. Commutation on
+formulas then permits grouping any sublist. Replacing a block by a
+subtuple or by a definable function over \(M\) gives the corresponding
+marginal product, by substitution.
+
+\paragraph{Extending a marginal.}
+If a type over \(M\) in variables \(z,w\) restricts on \(z\) to the
+type of a particular existing tuple \(a\), we may realize it with
+\(z=a\) in an elementary extension. Existentially quantifying \(w\)
+in any finite part gives a formula of the type of \(a\). Apply
+compactness with the current elementary diagram.
+
+\begin{definition}
+Write \(a\perp_M b\) if
+\[
+          \tp(a,b/M)=\tp(a/M)\otimes\tp(b/M).
+\]
+We say that the tuples are \emph{independent over \(M\)} in this case
+and \emph{dependent over \(M\)} otherwise.
+\end{definition}
+
+Equivalently, \(\tp(a/Mb)\) is finitely satisfiable in \(M\). Indeed
+an ultrafilter on tuples in \(M\) witnessing this finite satisfiability
+evaluates \(\phi(u,b)\) by the product rule, since for each \(u\) in
+\(M\) the inner limit against the type of \(b\) gives \(\phi(u,b)\).
+Conversely, a conjunction true in the product has such a witness \(u\)
+by putting the row limit outermost. Independence is symmetric.
+A tuple in \(M\) is independent of everything. A singleton outside \(M\)
+is dependent on itself. Its type excludes equality to each member of
+\(M\), so its ultrafilter contains no finite set, and two product
+copies give equality bit zero.
+
+\subsection{A consequence of arbitrary unary marks}
+
+\begin{lemma}[Adding a real vertex]\label{lem:one}
+For real tuples \(a,b\) and a single real vertex \(c\),
+\begin{equation}\label{eq:one}
+   a\perp_M b \quad\Longrightarrow\quad
+        (a,c)\perp_M b\quad\text{or}\quad a\perp_M(b,c).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Work in the graph reduct. Translating parameters in the extra sorts
+to representatives in \(M\) gives the same types on real vertices.
+Suppose the premise holds and both conclusions fail. Suppress \(M\)
+in the notation for types. There is one formula \(\theta(a,b,c)\)
+over \(M\) true of the triple and false on each of
+\[
+ \tp(a,c)\otimes\tp(b),\qquad
+ \tp(a)\otimes\tp(b,c),\qquad
+ \tp(a)\otimes\tp(b)\otimes\tp(c).
+\]
+Here we order variables by their names. The actual type differs from
+the first two by assumption and from the third since the third would
+imply both conclusions by grouping. Conjoin one distinguishing test
+for each product.
+
+For any positive integer \(m\), realize an independent product of blocks
+\(a_1,\ldots,a_m,b_1,\ldots,b_m\) of the respective types. For each
+\(i,j\) add \(c_{ij}\) so that \((a_i,b_j,c_{ij})\) has the actual
+triple type and forms a product with all the other blocks.
+The marginal omitting \(c_{ij}\) is the prescribed product because
+\(a\perp_M b\). For each finite list of conditions on a new witness,
+the existential quantification of their conjunction belongs to this
+marginal. The choices for all pairs are therefore simultaneously
+consistent by compactness, since we impose no conditions between new
+witnesses. Taking marginals gives
+\[
+                    \theta(a_k,b_l,c_{ij})\iff(k,l)=(i,j).
+\]
+Indeed a miss only on the column, only on the row, or on both gives
+the first, second, or third displayed product, respectively. In
+particular all the \(c_{ij}\) are distinct. Mark just those with
+\(i\le j\). Quantifying existentially over this one unary mark yields
+a ladder of size \(m\) on tuples. The finite-mark argument of
+Section~\ref{sec:logic} transfers these patterns to finite colored
+inputs, contradicting Lemma~\ref{lem:tuples}.
+\end{proof}
+
+\begin{proposition}[Real components]\label{prop:components}
+Dependence on individual real vertices outside \(M\) is an equivalence
+relation. Call the classes \emph{components over \(M\)}. Any two finite
+real tuples each drawn from a single component, with the two components
+different, are independent.
+\end{proposition}
+
+\begin{proof}
+Reflexivity and symmetry were established above. An independent pair
+with a common dependent vertex would violate Lemma~\ref{lem:one}, proving
+transitivity. For nonempty tuples start with one vertex from each
+component. When adding a vertex to one side, it is dependent on a
+vertex already on that side. In~\eqref{eq:one} the alternative making
+it independent of that side is impossible, by taking subtuples. This
+allows all additions, using symmetry. An empty tuple is independent
+of every tuple.
+\end{proof}
+
+In particular objects definable over \(M\) from respective tuples in
+different components are independent, by the product rule for definable
+maps.
+
+\section{A finite hierarchy of majority profiles}\label{sec:hierarchy}
+
+The empty class is immediate, and the empty graph can use the empty
+host. For each nonempty input, keep its vertices as a real sort \(O\),
+take tagged copies \(X_0,Y_0\) of \(O\), and define \(R_{00}(x,y)\) by
+adjacency of the underlying vertices. By Lemma~\ref{lem:tuples} choose
+\(h\ge 1\) bounding the ladder heights of all these matrices. Transposition
+preserves height by reversing both orders.
+
+\subsection{The depth bound and the choice of list length}
+
+In a full binary decision tree of depth \(d\) for a matrix, each
+internal node asks for the bit at a column. Every root-to-leaf sequence
+of answers must be realized by some row.
+
+\begin{lemma}\label{lem:tree}
+There is a fixed \(d\ge 1\) such that neither the original matrices nor
+their transposes have a full binary decision tree of depth \(d\).
+\end{lemma}
+
+\begin{proof}
+If arbitrarily large depths occurred in one orientation, compactness
+would give a matrix with the ladder bound, a column at each finite
+binary string and realizations for all finite paths. Keep just these
+countably many columns and one row for each finite path. For each
+infinite binary branch, the sets of rows giving its successive answers
+have the finite intersection property. An ultrafilter containing them
+gives a limit function on the retained columns. Two different branches
+have different limit functions, as seen at their first split.
+
+By Lemma~\ref{lem:limits}, every such function is a Boolean combination
+of finitely many rows. There are only countably many of these on the
+retained matrix. The infinite binary branches are uncountable, since
+changing the diagonal bits of any proposed list gives a missing branch.
+This contradiction works in either orientation. Take a common bound.
+\end{proof}
+
+Put \(L=h\) and fix an odd integer
+\[
+                 N>\max\{2(L^2+L),\,4L,\,dL+2,\,(h+1)L\}.
+\]
+The choices of \(h,d,L,N\) are uniform over the class.
+
+\begin{definition}[Majority profiles]\label{def:profiles}
+Given \(X_s\) with its profiles on \(Y_0\), take lists of \(N\)
+\emph{distinct} members of \(X_s\). Require that at each coordinate of
+\(Y_0\) at most \(L\) entries disagree with the majority. Identify two
+admissible lists when their majorities agree on all of \(Y_0\). The
+resulting classes form \(X_{s+1}\), and the majority profile defines
+\(R_{s+1,0}\). Dually, form \(Y_{t+1}\) by testing lists from \(Y_t\)
+on \(X_0\), giving \(R_{0,t+1}\).
+\end{definition}
+
+The members of a representing list in Definition~\ref{def:profiles}
+are the \emph{children} of the represented point. Choices of lists down
+to level zero give a finite \emph{tree of representatives}, with real
+leaves obtained by forgetting the tags. Within each positive level the
+profiles on the opposite level zero distinguish all elements. Level
+zero itself can have twins.
+
+\subsection{Termination}
+
+\begin{lemma}\label{lem:termination}
+Both \(X_{d+1}\) and \(Y_{d+1}\) are empty.
+\end{lemma}
+
+\begin{proof}
+A point of \(X_{d+1}\) would give a decision tree of depth \(d\).
+At each step choose two children agreeing with the parent on all
+previously tested coordinates. At most \(dL\) children are excluded,
+and \(N>dL+2\). At every splitting step the children have positive
+level, so two distinct ones differ on some original column. Use that
+column to split and keep the appropriate child for each answer.
+After the splits the level-one profiles realize the path answers.
+Each can be replaced by an original row agreeing on all the tests,
+by the same count. This contradicts Lemma~\ref{lem:tree}. Interchanging
+rows and columns gives the other assertion.
+\end{proof}
+
+\subsection{Compatibility of the two majorities}
+
+\begin{lemma}\label{lem:compatibility}
+The axis relations extend to relations \(R_{st}\) on all level pairs
+such that in either coordinate of positive level the bit is the
+majority on \emph{any} representing list, with at most \(L\) disagreeing
+children. Each relation is FO definable on representatives and has
+ladder height at most \(h\).
+\end{lemma}
+
+\begin{proof}
+The axes are already defined. For \(s,t>0\) proceed by induction on
+\(s+t\). Choose lists for both points and form the \(N\)-by-\(N\)
+matrix of the bits on their children. Each row and each column has
+at most \(L\) exceptions to its own majority by induction. The row
+majorities are the bits of the row children against the column parent.
+The column majorities are the bits of the row parent against the
+column children.
+
+Suppose \(a\) row majorities have one bit and \(b\) column majorities
+have the opposite bit. Each entry of their rectangle is exceptional
+for its row or for its column. Counting yields
+\begin{equation}\label{eq:rectangle}
+                             ab\le L(a+b).
+\end{equation}
+The two lists of majorities have the same majority. Otherwise
+\(a,b>N/2\) would give \(L/a+L/b<1\) since \(N>4L\), contradicting
+\eqref{eq:rectangle}. For \(b>N/2\) the same inequality gives
+\[
+                    a\le L+\frac{L^2}{b-L}<L+1,
+\]
+where \(b>L^2+L\). Thus at most \(L\) row majorities disagree with
+the common bit, and likewise for column majorities. Computing via
+the row children is independent of the column list by induction.
+Computing via the column children is independent of the row list.
+Equality of the two computations gives a well-defined bit independent
+of both lists. All lengths and levels are fixed, so the admissibility,
+equivalence and majority tests are FO on representatives.
+
+In a ladder of size \(h+1\) for \(R_{st}\), replace each row of
+positive level by a child agreeing on those \(h+1\) coordinates and
+repeat down to zero. Then do the same for the columns. Each choice
+exists since \(N>(h+1)L\), and different positions stay distinct
+because their ladder patterns differ. The resulting original ladder
+contradicts the choice of \(h\).
+\end{proof}
+
+From now on the full language contains \(O\), the two families of
+sorts through level \(d\), the representative relations, the maps at
+level zero and all the \(R_{st}\). We may include level \(d+1\) as
+empty sorts. This is a tuple-quotient expansion as in
+Section~\ref{sec:logic}, so the product arguments of
+Section~\ref{sec:independence} apply. The defining properties, the
+bounds and the compatibility assertions hold in every model of the
+common first-order theory of the finite expansions.
+
+\section{Projections and the vertices defining a profile}\label{sec:projection}
+
+Fix a model \(B\) of the common theory and \(M\preceq B\). Write
+\(F(u,w)\) for \(R_{st}(u,w)\) on the applicable row and column
+levels. Write \(g_M(u,w)\) for the bit of that formula on the product
+over \(M\) of the types of \(u\) and \(w\). For fixed \(u\) this
+product bit is definable in \(w\) with parameters in \(M\), by
+Lemma~\ref{lem:limits}. The analogous assertion holds for fixed \(w\).
+
+\subsection{A projection into the submodel}
+
+\begin{proposition}\label{prop:projection}
+There is a map \(P\) on the row and column sorts fixing the points of
+\(M\) and sending each other point to a point in \(M\) one level higher
+on its own side. For every row \(u\) and column \(w\),
+\begin{equation}\label{eq:project}
+                 F(Pu,w)=g_M(u,w)=F(u,Pw).
+\end{equation}
+The map is idempotent. It need not be definable.
+\end{proposition}
+
+\begin{proof}
+For \(u\in X_s\setminus M\), realize in an elementary extension a
+product of \(N\) copies of its type over \(M\). Denote the rows by
+\(u_1,\ldots,u_N\). They are distinct, since the type omits every
+element of \(M\) and two factors put bit zero on equality. By symmetry
+and the marginal rules, any two ordered sublists of the same length
+without repeated positions have the same type over \(M\).
+
+We claim that for every column \(w\) at any level in this extension,
+at most \(L\) of the \(N\) bits \(F(u_k,w)\) differ from the
+\(M\)-definable bit \(g_M(u,w)\). If at least \(h+1\) differ, append
+\(h+1\) further factors of the row type in product with the type over
+\(M\) of the \emph{entire} current tuple of rows and \(w\). The
+extension of a marginal from Section~\ref{sec:independence} allows us
+to keep that tuple fixed. Each new row gives \(g_M(u,w)\) against
+\(w\). The marginal on all the rows is still a product of identical
+factors. Hence a single column gives at least \(h+1\) occurrences of
+each bit on these rows.
+
+Fix an ordered sublist of \(h+1\) rows. Every prescribed bit pattern on
+it is realizable by a column at the same level as \(w\). Indeed select
+distinct positions in the desired order giving that pattern against
+\(w\), then transfer the existential assertion about the column to the
+fixed sublist by equality of types. Taking the \(h+1\) triangular
+patterns gives a ladder of size \(h+1\), contrary to
+Lemma~\ref{lem:compatibility}. This proves the claim since \(L=h\).
+
+Existence of \(N\) distinct rows with at most \(L\) exceptions to the
+specified definable bit at each column is one first-order assertion
+over \(M\). It uses a conjunction over the finitely many column
+levels. Thus the assertion holds in \(M\). Choose such a list there.
+On level zero it defines a point \(Pu\) in \(X_{s+1}\) in \(M\).
+In particular, by Lemma~\ref{lem:termination} no point at the last
+level can lie outside \(M\). By elementarity the chosen list satisfies
+its universal agreements also in \(B\). Compatibility gives
+\(F(Pu,w)=g_M(u,w)\) on every column level. For \(u\in M\) take
+\(Pu=u\), since the product gives the actual bit. The construction
+with the sides exchanged proves the other equality in~\eqref{eq:project}.
+All images lie in \(M\) and are fixed, proving idempotence.
+\end{proof}
+
+\subsection{One real component suffices for each vertex}
+
+\begin{proposition}\label{prop:support}
+For every point outside \(M\) in any sort \(O,X_s,Y_t\), there is a
+unique real component over \(M\) such that the point is definable from
+finitely many members of that component and parameters in \(M\).
+The real vertices used can be taken from \emph{any prescribed tree of
+representatives} of the point.
+\end{proposition}
+
+\begin{proof}
+For \(O,X_0,Y_0\), existence follows by using the underlying real
+vertex. For a positive-level row \(u\notin M\), some \(z\in Y_0\)
+satisfies
+\begin{equation}\label{eq:witness}
+                          F(u,z)\ne g_M(u,z).
+\end{equation}
+Otherwise \(u\) would be the unique element of its level with the
+specified \(M\)-definable profile. Elementarity would put it in \(M\).
+The underlying real vertex of \(z\) in~\eqref{eq:witness} is outside
+\(M\), since a point in \(M\) gives equality.
+
+Take the prescribed children \(u_1,\ldots,u_N\) of \(u\).
+At most \(L\) actual bits \(F(u_i,z)\) differ from \(F(u,z)\).
+At most \(L\) product bits \(g_M(u_i,z)\) differ from \(g_M(u,z)\).
+For the second assertion, take the product of the \emph{whole}
+parent-and-list type with the type of \(z\). The universal agreement
+statement holds in that product, and its individual pair marginals give
+the indicated product bits.
+
+Consequently at least \(N-2L>2L\) children satisfy~\eqref{eq:witness}
+with \(u_i\) in place of \(u\) and the same witness \(z\). Keep \(2L+1\)
+of them. Their majority profile on level zero still determines \(u\)
+uniquely, since at any original column at most \(L\) members of the
+entire list disagree with \(u\). Recurse on each retained child with
+the same \(z\). At the bottom every retained real vertex is dependent
+on the underlying vertex of \(z\) by~\eqref{eq:witness}, since
+independence would give equality of the two bits. Thus all these
+vertices belong to its component. The nested majority determinations
+define \(u\) from them. For a positive-level column use the same
+argument with a witness in \(X_0\).
+
+If two different components could both define the same point outside
+\(M\), Proposition~\ref{prop:components} would make their defining
+tuples independent. Independence is preserved under definable maps,
+so the point would be independent of itself. This proves uniqueness.
+\end{proof}
+
+Write \(C_M(u)\) for this component. Points outside \(M\) with different
+components are independent. Also, two points outside \(M\) with
+\emph{independent full tuples of real representatives} have different
+components. Indeed, apply Proposition~\ref{prop:support} to the given
+trees and take independent subtuples. Each defining subtuple must use
+a vertex outside \(M\), and vertices from the same component would be
+dependent. In particular,
+\begin{equation}\label{eq:component}
+ F(u,w)\ne g_M(u,w)\quad\Longrightarrow\quad
+       u,w\notin M\ \text{ and }\ C_M(u)=C_M(w).
+\end{equation}
+
+\section{Comparing two projections}\label{sec:comparison}
+
+We isolate a calculation that uses only finitely many levels. Let the
+row and column levels start at \(i,j\), respectively. Suppose two bit
+matrices \(F^0,F^1\) on these same sorts agree except possibly on
+\(X_i\times Y_j\). Write \(F\) for their shared entries, leaving this
+block unspecified. For \(b=0,1\), let \(P_b\) be an idempotent map
+preserving the sides and sending every point either to itself or to a
+higher level on its side. Assume that
+\[
+                   F^b(P_b u,w)=F^b(u,P_b w).
+\]
+Give each point a tag \(A\) or \(B\) for each map. Impose the rule that
+whenever
+\begin{equation}\label{eq:change}
+                   F^b(P_b u,w)\ne F^b(u,w),
+\end{equation}
+both points move under \(P_b\) and their tags for that map agree.
+
+\begin{lemma}[Comparison]\label{lem:comparison}
+Let \(x\in X_i,y\in Y_j\) be points moved by both maps.
+Suppose that for each map \(x\) has tag \(A\) and \(y\) has tag \(B\).
+Then
+\[
+                      F(P_0x,y)=F(P_1x,y).
+\]
+By the rule for~\eqref{eq:change}, these entries are also the
+respective \(F^b(x,y)\). In particular the two missing bits agree.
+\end{lemma}
+
+\begin{proof}
+Read indices of maps and superscripts of paths modulo two. Follow
+the alternating words beginning with \(P_s\) on the row side and
+\(P_t\) on the column side. Starting at \(u_0^s=x\), write
+\[
+            u_{k+1}^s=P_{s+k}u_k^s,\qquad
+            v_{k+1}^t=P_{t+k}v_k^t,\qquad v_0^t=y.
+\]
+For \(n\ge 1\) put
+\[
+              f_n^s=F(u_n^s,y),\qquad g_n^t=F(x,v_n^t).
+\]
+Moving the last map on the row to the column and repeating gives
+\begin{equation}\label{eq:transfer}
+                       f_n^s=g_n^{s+n-1}.
+\end{equation}
+In general the word can be split anywhere, applying its prefix to
+\(x\) and its reversed suffix to \(y\). For a transfer through the
+initial pair use the identity for \(F^b\) with the map being
+transferred. Both entries compared are shared because a nonempty
+path from either initial point has left its initial level. All other
+transfers also compare shared entries. Adjacent identical maps collapse
+by idempotence.
+
+Each of the four paths eventually stops moving, since every move
+strictly increases the level. Taking large odd and even lengths
+in~\eqref{eq:transfer} shows that all four sequences of bits have the
+same eventual constant \(c\).
+
+For \(k\ge 1\), let \(A_k^s\) indicate that \(u_k^s\) has tag \(A\)
+for its \emph{next} map \(P_{s+k}\). Let \(B_k^t\) also indicate
+tag \(A\), now for \(v_k^t\) and \(P_{t+k}\). In the following
+differences and sums we treat bits as integers. Comparing successive
+lengths at the two ends of a word gives
+\begin{equation}\label{eq:ends}
+ (f_n^s-f_{n+1}^s)A_n^s=0,\qquad
+ (g_n^t-g_{n+1}^t)B_n^t=g_n^t-g_{n+1}^t.
+\end{equation}
+Indeed, by~\eqref{eq:change} a change on the row path requires the tag
+of \(y\), and a change on the column path requires the tag of \(x\).
+
+Now take \(t=s+n-1\). In the alternating word of length \(n+2\)
+starting with \(s\), delete the letter at position \(k+1\), where
+\(1\le k\le n\). Its two neighbors are equal, so after collapse
+we get the word of length \(n\) starting with \(s\). Split just at
+the deletion and write
+\[
+ U=u_k^s,\qquad V=v_{n+1-k}^t,\qquad
+ b=s+k=t+(n+1-k)\pmod 2.
+\]
+The values before and after deletion are \(F(P_b U,V)\) and \(F(U,V)\).
+If they differ, the rule for~\eqref{eq:change} forces
+\(A_k^s=B_{n+1-k}^t\). Hence
+\begin{equation}\label{eq:alternating}
+ (f_n^s-f_{n+2}^s)(-1)^s\sum_{k=1}^n(-1)^{n-k}A_k^s
+ =
+ (g_n^t-g_{n+2}^t)(-1)^t\sum_{l=1}^n(-1)^{n-l}B_l^t.
+\end{equation}
+In fact, for \(l=n+1-k\) the exponents \(s+n-k\) and \(t+n-l\)
+have the same parity, and~\eqref{eq:transfer} identifies the two
+differences. When the differences vanish, both sides are zero
+regardless of the tags.
+
+Sum~\eqref{eq:alternating} over \(s=0,1\) and \(n\ge 1\). For each
+\(n\), the index \(t\) runs through both bits. On either side use
+the identity
+\begin{equation}\label{eq:telescope}
+ \sum_{n\ge 1}(z_n-z_{n+2})\sum_{k=1}^n(-1)^{n-k}a_k
+            =\sum_{n\ge 1}(z_n-z_{n+1})a_n
+\end{equation}
+for eventually constant \(z\). To prove it, subtract the eventual
+constant first. Write \(S_n\) for the inner sum and set missing terms
+to zero. Then \(S_n-S_{n-2}=a_n-a_{n-1}\). Shifting finite sums gives
+\[
+ \sum_{n\ge 1}z_n(S_n-S_{n-2})
+   =\sum_{n\ge 1}z_n(a_n-a_{n-1})
+   =\sum_{n\ge 1}(z_n-z_{n+1})a_n .
+\]
+Applying~\eqref{eq:telescope} and then~\eqref{eq:ends} to the sum
+of~\eqref{eq:alternating}, we obtain zero on the left. The right side is
+\[
+              \sum_{t=0}^1(-1)^t(g_1^t-c)=g_1^0-g_1^1.
+\]
+Thus \(g_1^0=g_1^1\), and~\eqref{eq:transfer} gives \(f_1^0=f_1^1\)
+as claimed.
+\end{proof}
+
+\section{A first-order predictor at every level pair}\label{sec:predictor}
+
+Fix \(0\le i,j\le d\). The \emph{visible structure} consists of the
+sorts \(X_s\) for \(s\ge i\), \(Y_t\) for \(t\ge j\), and the
+predicates \(R_{st}\) on these sorts \emph{except} \(R_{ij}\).
+The predicate to be predicted is absent even on positive levels.
+No representative relations, maps, colors or other graph information
+are visible.
+
+\begin{proposition}[Uniform prediction]\label{prop:predict}
+There are a fixed visible FO formula \(Q_{ij}(x,y)\) and a positive
+integer \(b_{ij}\) such that the error relation
+\begin{equation}\label{eq:xor}
+             D_{ij}(x,y)=R_{ij}(x,y)\XOR Q_{ij}(x,y)
+\end{equation}
+contains no \(K_{b_{ij},b_{ij}}\) on any finite input.
+Here \(\mathrm{XOR}\) is exclusive disjunction.
+\end{proposition}
+
+\begin{proof}
+\emph{Failure of prediction would give a shared visible type.}
+Enumerate the visible formulas in \(x,y\), including sentences as
+formulas with dummy variables. Color each pair by its first \(m\)
+truth bits. Say that a color admits \(b\in\{0,1\}\) if there are
+arbitrarily large square rectangles, as the input varies, on which
+every pair has that color and \(R_{ij}=b\).
+
+If at some \(m\) no color admits both bits, predict for each color the
+bit it admits, choosing arbitrarily when it admits neither. This is a
+finite Boolean combination of visible formulas. If the errors contained
+arbitrarily large bicliques, bipartite Ramsey thinning would yield
+arbitrarily large monochromatic error rectangles for one fixed color.
+The opposite of the predicted bit would thus be admitted, a
+contradiction.
+
+Suppose the proposition fails. At each length there is a color
+admitting both bits. These colors form a finitely branching tree closed
+under prefixes, so there is an infinite branch \(\pi\). For each bit
+\(b\) and finite prefix, arbitrarily large rectangles have that prefix
+everywhere and actual bit \(b\) everywhere.
+
+Apply Lemma~\ref{lem:sequence} separately for the two bits, in the
+full language with auxiliary choices of real representative trees and
+witness functions. Pair the two lists of each rectangle into tuples
+consisting of one row and one column. Require distinct rows, distinct
+columns, and the prefix and actual bit on \emph{all} cross pairs.
+These conditions survive thinning. In the resulting model take the
+row \(x_b\) at \(p\) and the column \(y_b\) at \(q\). After discarding
+the auxiliary choices we have a full structure \(B_b\), a submodel
+\(M_b\preceq B_b\), and
+\begin{equation}\label{eq:shared}
+ \begin{gathered}
+     x_b,y_b\notin M_b,\qquad R_{ij}(x_b,y_b)=b,\\
+     \tp_{\mathrm{visible}}(x_b,y_b)=\pi,\qquad
+     C_{M_b}(x_b)\ne C_{M_b}(y_b).
+ \end{gathered}
+\end{equation}
+For the last inequality, the real representative tuples selected by
+the auxiliary functions are independent over \(M_b\) by finite
+satisfiability in Lemma~\ref{lem:sequence} and
+Section~\ref{sec:independence}. Proposition~\ref{prop:support} applies
+to those very trees.
+
+\medskip
+\noindent
+\emph{A common visible reduct.}
+We pass to elementary extensions of the two full structures in which
+the visible reducts coincide and the distinguished pairs are identified.
+Name the pairs by constants in the visible language. By \(\pi\) the
+two visible structures with these constants are elementarily equivalent.
+
+First embed the visible part of \(B_0\) elementarily into the visible
+part of an elementary extension of \(B_1\). Take the elementary diagrams
+of the first visible and second full structures, sharing only the
+constants for the named pair. In a single-universe presentation,
+relativize the visible diagram to the union of the visible sorts.
+A finite part of that diagram, with its additional constants
+existentially quantified, holds in the second visible structure.
+Thus the two diagrams are jointly consistent.
+
+Next extend the first full structure to contain an elementary visible
+copy of the enlarged second visible structure over the first visible
+structure. The diagrams now share constants for the whole first visible
+structure. The same existential argument with these parameters gives
+finite consistency, since the visible inclusion is elementary.
+Alternate the two operations. Rename copies so that the embeddings
+are inclusions, keeping invisible sorts and symbols separate.
+The two elementary chains have unions whose visible parts agree,
+since the visible parts of the chains interleave. The old \(M_b\)
+remain elementary submodels. The types of the old representative tuples
+over \(M_b\) are preserved, so~\eqref{eq:shared} still holds.
+
+\medskip
+\noindent
+\emph{Comparison.}
+On the common visible sorts take \(F^b\) to consist of all the quadrant
+bits in the respective full structure, including its own missing block.
+Write \(x,y\) for the shared distinguished pair. For each \(b\) take
+the projection of Proposition~\ref{prop:projection} over \(M_b\)
+restricted to these sorts. The restriction is possible since every
+move increases a level.
+Tag a point \(A\) for this map if it is outside \(M_b\) and has the
+component of \(x\) over \(M_b\), and \(B\) otherwise. By
+\eqref{eq:project} and~\eqref{eq:component}, a change forces both
+points to move and their tags to agree. By~\eqref{eq:shared} both
+maps move \(x,y\) and give them tags \(A,B\), respectively.
+Lemma~\ref{lem:comparison} now forces the two missing bits at \(x,y\)
+to agree, contradicting~\eqref{eq:shared}.
+\end{proof}
+
+The predictor is uniform over the original class. It depends on no input
+order, choice of representatives or instance-specific colors. In terms
+of rectangles, the correction in~\eqref{eq:xor} is the Boolean union
+over labels \(z\in X_i\) of
+\[
+                       \{z\}\times\{y:D_{ij}(z,y)\}.
+\]
+The two incidences are equality and a biclique-free predicate, both
+FO in the full structure. The decoder can store this union directly
+as edges. The extra freedom comes from using tuple quotients at higher
+levels and querying relations between those levels. Each dependency of
+a prediction decreases the remaining number \(2d-i-j\) of possible
+level increments. This number is bounded at the outset using the
+ladder bound. We assume no strict drop in the ladder height of a
+toggled matrix.
+
+\section{One host class and one decoder}\label{sec:host}
+
+For each finite input \(G\) form a simple graph \(H_G\) on the disjoint
+union of the sorts
+\[
+                     O,\ X_0,\ldots,X_d,\ Y_0,\ldots,Y_d .
+\]
+Put in all error relations \(D_{ij}\) from Proposition~\ref{prop:predict}
+as undirected edges between their two sorts. Add the two matchings
+from \(O\) to \(X_0\) and to \(Y_0\) recording the underlying vertices.
+There are no other edges.
+Let \(\mathcal{D}\) consist of these uncolored graphs, with the empty graph
+allowed. For \(n=|V(G)|\) we have
+\[
+                  |V(H_G)|\le 3n+2\sum_{s=1}^d n^{N^s},
+\]
+since every point at level \(s\) has a representative with \(N^s\)
+real leaves. The entire graph with its tags is definable in the full
+language on the indicated sorts.
+
+\subsection{Edges of the whole host}
+
+All edges together exclude a fixed \(K_{b,b}\). Take the maximum of
+the finitely many exclusion thresholds \(b_{ij}\) and \(2\), using
+\(2\) for matchings and allowing empty sort pairs. Multiply this
+maximum by the number of sorts to get \(b\). In any \(K_{b,b}\),
+pigeonholing separately on the two sides would give a forbidden
+biclique between two fixed sorts. No same-sort edges occur.
+
+\begin{lemma}\label{lem:edge}
+In any model \(B\) of the common theory of the full structures and for
+any \(M\preceq B\), an edge of the host between two points outside
+\(M\) forces the same component \(C_M\) at its two ends.
+\end{lemma}
+
+\begin{proof}
+If the components differed, the endpoints would be independent by
+Proposition~\ref{prop:support} and Proposition~\ref{prop:components}.
+A product of arbitrarily many copies of each of their types would
+then give all edges across the two lists. Each cross pair has the
+original product type and the edge test is definable. The members of
+each list are distinct because the type is realized outside \(M\),
+and the two sorts are different. Already \(b\) copies on each side
+contradict the first-order biclique exclusion, which holds also in
+elementary extensions.
+\end{proof}
+
+\subsection{Joint exclusion of shallow clique minors}
+
+\begin{proposition}\label{prop:nd}
+The class \(\mathcal{D}\) is nowhere dense.
+\end{proposition}
+
+\begin{proof}
+Suppose that some fixed radius \(r\) allowed arbitrarily large
+depth-\(r\) clique minors. We first extract two lists of vertices
+joined across the lists by internally disjoint paths. In each
+branch set choose a rooted spanning tree of depth at most \(r\), using
+shortest paths inside the set. Choose one connecting edge for every
+pair of branch sets, and let \(e_{kl}\) be its endpoint in branch
+\(k\) towards branch \(l\). Order the indices. Color increasing pairs
+by the depths of the two endpoints. For \(k<l<m\), color the triple
+by the two depths of the lowest common ancestors
+\[
+      \lca(e_{kl},e_{km})\ \text{in tree }k,\qquad
+      \lca(e_{mk},e_{ml})\ \text{in tree }m .
+\]
+The color sets are finite for fixed \(r\). After Ramsey thinning,
+take an early group and a late group of the same arbitrarily large
+size, at least two.
+
+In each early tree the endpoints towards the late trees have one
+common pairwise lowest common ancestor. Fix one endpoint. Its lowest
+common ancestors with all the others are on its root path at the
+same depth, hence coincide. All endpoints share that ancestor, and
+the common pairwise depth shows it is lowest for every pair.
+The analogous assertion holds in each late tree for the endpoints
+towards the early ones. Repeated endpoints at the ancestor are allowed.
+
+Use these ancestors as two lists of vertices. From each early vertex
+to each late vertex, go down to the chosen edge, across it, and up to
+the late ancestor. Each path has length at most \(4r+1\), since a
+route inside either tree has length at most \(2r\). In a single tree
+the descending routes intersect only at the ancestor. Thus the paths
+are internally disjoint and no list vertex is internal. The pair and
+triple colors already give a common path length, or one may thin again
+on the paired indices. Pair the two lists by index and thin also by
+the sequence of vertex sorts along the path from the early vertex at
+the smaller index to the late vertex at the larger index. Among the
+finitely many possibilities, a single length and a single sequence of
+sorts occur on arbitrarily long lists.
+
+Apply Lemma~\ref{lem:sequence} to tuples consisting of one early and
+one late vertex at each index. Choose representative trees for the
+vertices. Include functions returning each interior position of the
+chosen path from an early vertex to a late vertex at a larger index,
+defined arbitrarily on other arguments. All these choices can be made
+before thinning for indiscernibility. Impose the path and distinctness
+conditions on increasing pairs, including disjointness of the interiors
+for distinct pairs.
+
+In the limit take the early vertex at \(p\), the late vertex at \(q\),
+and the path between them. Every vertex of this path lies outside the
+earlier hull \(M\). For the endpoints this follows from distinctness
+on indices, and for the internal vertices from distinctness on
+increasing pairs. Discard the auxiliary choices, retaining the
+elementary submodel. Finite satisfiability makes the real representative
+tuples of the endpoints independent over \(M\). Hence the endpoints
+have different components by Section~\ref{sec:projection}. But every
+edge along the path forces equal components by Lemma~\ref{lem:edge}.
+This contradiction proves the bound for every \(r\), including paths
+whose successive edges use different level pairs or a matching.
+\end{proof}
+
+\subsection{Decoding by first-order formulas}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Color the host by its finitely many sort tags. In decreasing order of
+\(i+j\), define a formula \(\widehat R_{ij}\) on \(X_i\times Y_j\)
+using~\eqref{eq:xor}. Read \(D_{ij}\) from host adjacency \(E_H\)
+on these sorts. Relativize the visible quantifiers of \(Q_{ij}\)
+to their tags and substitute the already obtained formulas for its
+relation symbols. Write \(\widehat Q_{ij}\) for the result and set
+\[
+       \widehat R_{ij}(x,y)=E_H(x,y)\XOR\widehat Q_{ij}(x,y).
+\]
+Every substituted symbol has strictly larger index sum. This gives
+a finite syntactic expansion with no recursion on the host. Descending
+induction recovers every bit, including corrections that remove a
+predicted edge.
+
+Output just \(O\). For \(u,v\in O\) use the formula
+\[
+ A(u,v)=\exists x\in X_0\,\exists y\in Y_0\,
+   \bigl(E_H(u,x)\land E_H(v,y)\land\widehat R_{00}(x,y)\bigr).
+\]
+The two matchings supply exactly the intended copies. Require
+\(u\ne v\) and \(A(u,v)\lor A(v,u)\), which leaves the intended
+adjacency unchanged and ensures a simple graph.
+
+This is one FO transduction without copying. For every \(G\in\mathcal{C}\)
+the indicated coloring of \(H_G\) produces \(G\) up to isomorphism.
+The levels, formulas and biclique bounds were fixed for the class.
+Proposition~\ref{prop:nd} proves the depth-minor exclusions for the
+same host class at every radius.
+\end{proof}
+
+\section{Obstruction to marked rectangle removal at height two}\label{sec:obstruction}
+
+We now specify the removal assertion and show why an induction based
+on it fails. Throughout this section \(d\) indexes an example family
+and is independent of the depth bound of Section~\ref{sec:hierarchy}.
+
+\begin{definition}[Marked rectangle removal]\label{def:removal}
+Start with the adjacency matrix on tagged copies of the vertex set.
+A round uses finitely many unary marks and fixed FO formulas to select
+labels from a bounded number of copies of the original vertices and to
+define two incidences \(I(x,z)\) and \(J(y,z)\) with these labels.
+Each incidence must exclude a fixed \(K_{b,b}\). The prediction is
+\[
+        P(x,y)=\exists z\,\bigl(I(x,z)\land J(y,z)\bigr).
+\]
+This is the Boolean union of the rectangles indexed by \(z\).
+Replace the current relation \(R\) by \(R\XOR P\).
+A fixed finite sequence of rounds may use previous relations and
+further unary marks on copies. A successful reduction at height two
+requires the final residual to have ladder height at most one.
+\end{definition}
+
+In Definition~\ref{def:removal}, overlapping rectangles count once
+within a round. Across rounds the toggles combine by exclusive
+disjunction. The height condition applies to all patterns of the
+residual, including those created by toggling.
+
+\begin{theorem}\label{thm:obstruction}
+There is one monadically stable class \(\mathcal{C}_*\) of finite simple graphs
+of adjacency ladder height exactly two on which no fixed number of
+rounds of marked rectangle removal reduces the height to one on all
+inputs. This holds for every fixed choice of formulas, colors, label
+copies and incidence bounds, even with a choice from finitely many
+templates. The class has a direct representation by a first-order
+transduction of a nowhere dense class.
+\end{theorem}
+
+\subsection{A family with large twin classes}
+
+For each \(d\ge 3\) construct a finite \(d\)-regular bipartite graph
+\(B_d=(U_d,V_d,E_d)\) of girth greater than \(g=d+6\).
+Take the finite set of words of length at most \(g\) on \(d\) letters
+with consecutive letters distinct, including the empty word.
+For each letter \(i\), let \(\sigma_i\) remove a final \(i\), append
+\(i\) if the word does not end in \(i\) and there is room, and
+otherwise fix the word. Each permitted append is paired with its
+removal, so \(\sigma_i\) is an involution.
+
+Use as vertices the elements of the subgroup generated by the
+\((\sigma_i,1)\) in the product of the permutation group of the words
+with the two-element additive group. Join elements by multiplication
+by a generator. The generators are distinct involutions, as seen on
+the empty word, and the second coordinate gives the bipartition.
+A nonempty product of at most \(g\) generators with consecutive
+generators distinct cannot be the identity. Applying the permutation
+letters in their order of action to the empty word produces a word of
+the product length. A simple cycle of length at most \(g\) would
+contradict this property.
+
+Form \(G_d\) by replacing each vertex of \(B_d\) by a fiber of \(d\)
+independent twins and each edge by all edges between the corresponding
+fibers. Set
+\[
+                         \mathcal{C}_*=\{G_d:d\ge 3\}.
+\]
+A size-three ladder in the two tagged copies of adjacency would have
+distinct base rows and distinct base columns, since the patterns
+within each side are pairwise distinct. The first two rows and last
+two columns would give a \(4\)-cycle in \(B_d\). A base path of three
+edges gives a size-two ladder because its ends are nonadjacent. Hence
+the height is exactly two.
+
+For a direct host take \(B_d\) and attach \(d\) new leaves to each
+vertex. Output the leaves, joining two when their parents are adjacent.
+One FO formula with unary tags suffices. For fixed \(r\), a depth-\(r\)
+triangle minor would give a cycle of length at most \(6r+3\), using
+the three connecting edges and a route of length at most \(2r\) in
+each disjoint branch set. The leaves add no cycles. All sufficiently
+late hosts therefore exclude this triangle, and the finitely many
+earlier ones have bounded size. The hosts form a nowhere dense class.
+
+\subsection{Direct verification of monadic stability}
+
+\begin{lemma}\label{lem:example-stable}
+The class \(\mathcal{C}_*\) is monadically stable.
+\end{lemma}
+
+\begin{proof}
+We give a direct argument so that we need no converse to
+Theorem~\ref{thm:main}. Fix a transduction. Each output vertex is
+specified by a copy index and an original vertex. Record on each
+original vertex the finite vector of all its colors on all copies.
+For fixed output copy indices the edge test is an FO formula on
+these colored graphs. Indeed, replace each existential quantification
+by a finite disjunction over copy indices, using equality of originals
+for copy links, and treat universal quantification by negation.
+Let \(q\) bound the quantifier ranks of the resulting tests.
+
+\medskip
+\noindent
+\emph{Finite comparison types.}
+For a fixed finite relational vocabulary and a fixed number of
+distinguished tuple entries, there are finitely many comparison types
+for \(q\) further selections. At zero selections keep the atomic
+diagram. At \(k+1\) keep the diagram and the set of \(k\)-types obtained
+by extending the tuple by one element. Induction proves finiteness
+and shows that for equal types, a selection on either side can be
+matched on the other to keep the types for the remaining selections
+equal. Conversely, matching all selections in both directions while
+preserving atomic diagrams gives equality of the corresponding types
+by the same induction. Induction on formulas then gives agreement on
+all formulas of quantifier rank at most \(q\). We may record any fixed
+bounded range of integer depths by unary predicates.
+
+\medskip
+\noindent
+\emph{Four comparable regions.}
+Suppose that arbitrarily long half-graphs occur in the outputs, with
+lists \(a_i,b_j\). Thin the rows to one copy index and one color vector.
+At most three of these rows can come from one fiber. Indeed, for four
+such indices take the column \(b_j\) at the second index. Two rows
+must see it and two must miss it. At most one row uses the original
+vertex of the column. All other rows among the four are interchangeable
+by permutations fixing that vertex, which is impossible. We can
+therefore select arbitrarily long lists of rows with distinct base
+vertices.
+
+Put \(R=2^{q+1}\) and \(D=2R+1\), measuring distances in \(B_d\).
+After discarding finitely many values of \(d\), every ball of radius
+\(D+R\) in the base is a tree. An edge outside a breadth-first tree
+of such a ball would give a cycle of length at most \(2(D+R)+1\).
+By the finite Ramsey argument of Section~\ref{sec:logic}, applied to
+the test of distance at most \(D\), we can find arbitrarily many row
+bases pairwise at distance greater than \(D\), or arbitrarily many
+all within distance \(D\) of one center.
+
+\begin{itemize}
+\item In the first case take the disjoint radius-\(R\) balls about
+the chosen bases. Each region consists of all the fibers above one
+ball, with depth measured from its center. With enough rows we have
+four regions of the same comparison type for \(q\) selections, with
+their respective row vertices distinguished.
+\item In the second case root the radius-\((D+R)\) base tree at the
+center. Some node can be made to have arbitrarily many child branches
+containing selected rows at depth at most \(D\). Indeed, if at most
+\(m\) children of every node led to selected rows, at most
+\(1+m+\cdots+m^D\) distinct bases could be selected.
+Take one row per such branch. Its region consists of the fibers
+above the entire branch up to depth \(D+R\), recording depths from
+the center. Again four regions have equal comparison type with their
+chosen rows distinguished.
+\end{itemize}
+
+Order the four rows by their original ladder indices and take the
+column at the second index. At most one of the four disjoint regions
+contains its original vertex. Hence two rows requiring opposite bits
+lie in different regions both avoiding the column.
+
+\medskip
+\noindent
+\emph{Matching selections across the boundary.}
+Compare the colored graph to itself with the first of these two rows
+corresponding to the second and the column fixed. Use local matching
+strategies between the two regions in both directions for points to
+be moved. Keep all points outside them fixed. Start with lower depth
+\(l=0\) in the ball case and \(l=D\) in the branch case, and upper
+depth \(u=l+R+1\). The distinguished rows have depth at most \(l\).
+For a selection at depth \(e\) in either region, use the following
+rule on either side of the comparison.
+\begin{itemize}
+\item If \(e\le\lfloor(l+u)/2\rfloor\), move it using the appropriate
+local strategy and set \(l=\max(l,e)\).
+\item Otherwise fix it and set \(u=\min(u,e)\).
+\end{itemize}
+The local strategies preserve depth. Each step leaves a gap at least
+the floor of half the preceding gap. After at most \(q\) selections
+we still have \(u-l\ge 2\), since \(R=2^{q+1}\). All moved points
+have depth at most \(l\), and fixed points in the regions have depth
+at least \(u\). They therefore cannot coincide or be adjacent, and
+moved points stay off the outer boundary.
+
+There are no edges between the two regions. In the ball case this
+follows from the distance bound, and in the branch case from the
+tree property. The only possible contact of a moved point with the
+exterior occurs in the branch case at the common parent fiber at
+the top of the branches. Such contact depends just on depth, because
+edges between adjacent fibers are complete. The two local strategies
+preserve the atomic data within the moving parts, and all other
+points have been fixed. This proves agreement of the rank-\(q\)
+edge tests, contradicting the two required bits.
+\end{proof}
+
+\subsection{Sparse incidences on interchangeable rows}
+
+Consider \(r\) rounds, with at most \(k\) label copies per original
+vertex per round and common incidence exclusion \(K_{b,b}\).
+Enlarge these constants if necessary to account for side tags or
+to take maxima. Record colors on copies by finitely many bits on
+the originals. This works for every fixed finite composition of
+templates, by recording the colors for all copy indices and pulling
+the definitions back successively. Let \(c\) bound the number of
+color vectors. The constants can also be taken uniformly over a
+finite choice of templates.
+
+For \(d\ge 2bc\), choose in each fiber a set \(S\) of at least \(2b\)
+twins with the same vector. All permutations of that set preserve the
+marked input. They thus act on the copied labels and preserve both
+incidences at every round. Sample one vertex in each chosen set.
+Consider a sampled row \(x\in S\) and the labels incident with it
+in one round.
+
+\begin{itemize}
+\item A label based outside \(S\) is fixed by the permutations. If
+incident with \(x\), it is incident with all of \(S\). There are at
+most \(b-1\) such incident labels.
+\item A label based at another member of \(S\) cannot be incident with
+\(x\). Otherwise the same copy index would give every ordered pair
+of distinct members by permutation. Two disjoint \(b\)-sets in \(S\),
+one supplying rows and the other supplying labels, yield a forbidden
+incidence biclique.
+\item At most \(k\) labels are based at \(x\).
+\end{itemize}
+
+The same bound holds for a sampled column using the other incidence.
+Thus in each round the prediction on sampled base vertices tests
+nonempty intersection of sets of at most \(b-1+k\) labels per vertex.
+This uses the same label at both ends and Boolean union within a
+round.
+
+If the residual has height at most one, any two intersecting nonempty
+rows coincide. Otherwise a difference column together with a common
+column gives a two-ladder. Its ones therefore form disjoint complete
+bipartite blocks, using at most one label per vertex. Restrict to
+sampled rows on \(U_d\) and sampled columns on \(V_d\). The original
+base graph would have a representation by sets \(S_v\) of at most
+\[
+                           m=r(b-1+k)+1
+\]
+labels per vertex, in which the edge bit depends only on
+\(S_u\cap S_v\). Indeed, tag labels by round, including a tag for
+the residual blocks. Read the presence bit of each tag in the
+intersection and take their exclusive OR. This representation even
+allows any fixed Boolean combination of the per-round tests.
+
+\subsection{A density bound}
+
+\begin{lemma}\label{lem:density}
+Let a finite \(C_4\)-free bipartite graph with vertex set \(V\) and
+edge set \(E\) be represented by sets \(S_v\) of size at most \(m\),
+so that adjacency across the bipartition depends only on the
+intersection of the two sets. Then
+\begin{equation}\tag{*}\label{eq:density}
+                         |E|\le 3^{2m}|V|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Independently color each label left, right or shared with equal
+probabilities. Keep left vertices with no right label and right
+vertices with no left label. Group the retained vertices by their
+exact set of shared labels. Within a group any opposite pair has
+intersection precisely that shared set. Thus the graph inside the
+group is complete bipartite or empty. In the complete case at least
+one side has size at most one by \(4\)-cycle exclusion. Altogether
+there are at most \(|V|\) edges inside groups.
+
+For an edge \(uv\) from left to right, assign every label in the
+intersection the shared color, every label in \(S_u\setminus S_v\)
+the left color and every label in \(S_v\setminus S_u\) the right
+color. This event has probability \(3^{-|S_u\cup S_v|}\ge 3^{-2m}\)
+and makes the edge count inside a group. Summing the probabilities
+gives \(3^{-2m}|E|\le |V|\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:obstruction}]
+The constructed class has height two and the stated direct hosts,
+and Lemma~\ref{lem:example-stable} proves its monadic stability.
+For any fixed templates take \(d\ge 2bc\) also satisfying
+\(d>2\cdot 3^{2m}\). The base graph is \(C_4\)-free and
+\[
+                         |E_d|=d|V(B_d)|/2.
+\]
+This contradicts the bound~\eqref{eq:density} of Lemma~\ref{lem:density}
+for the representation forced by a successful reduction. The contradiction
+is independent of quantifier rank and of the choice of marks.
+
+At height one the disjoint-block description itself gives a removal
+round. Mark one row in each nonempty block, use its copy as the label,
+and test equality of row neighborhoods and membership of a column
+in the marked row. Each vertex is incident with at most one label on
+its side. Thus the failure at height two is sharp. Merely hitting
+every old ladder would not ensure success, since the residual may
+contain new ones.
+\end{proof}
+
+\subsection{Prediction on the same blow-ups}
+
+Once the fiber size reaches the list length \(N\), the higher levels of
+Section~\ref{sec:hierarchy} permit the exact prediction
+\[
+  \exists p\in X_1\,\bigl(R_{10}(p,y)\land
+    \forall q\in Y_1\,[R_{01}(x,q)\leftrightarrow R_{11}(p,q)]\bigr).
+\]
+Every original row and column profile occurs at level one by taking
+a list of twins. If \(R_{00}(x,y)\) holds, the row profile of \(x\)
+supplies \(p\), with the required agreement on \(Y_1\) by majority
+on the column lists. Conversely, test the agreement on a list of
+twins of \(y\). Then \(R_{10}(p,y)=R_{00}(x,y)\), proving exactness.
+The formula can query the relation between two higher sorts.
+
+\subsection{Two further boundary cases}
+
+\begin{proposition}[Twin reduction at height two]\label{prop:twins}
+In a finite bipartite relation of height at most two, merge identical
+rows and identical columns. In the resulting twin-free matrix every
+connected component containing a \(4\)-cycle is complete bipartite
+minus a matching.
+\end{proposition}
+
+\begin{proof}
+A ladder in the reduced matrix would lift by choosing representatives.
+Extend a \(4\)-cycle to an inclusion-maximal complete block \(A\times B\)
+with both sides of size at least two. Let \(P\) be the outside rows
+touching \(B\) and \(Q\) the outside columns touching \(A\).
+Both are nonempty by twin-freeness, since otherwise the columns of
+\(B\) or the rows of \(A\) would be twins. All these contacts are
+partial by maximality.
+
+Every \(p\in P\) sees every \(q\in Q\). Otherwise choose two rows
+of \(A\) seeing and missing \(q\), respectively, and two columns of
+\(B\) missed and seen by \(p\), respectively. Those rows followed by
+\(p\), against \(q\) followed by those columns, give a three-ladder.
+A column outside \(B\cup Q\) touching \(p\) would also give a
+three-ladder. Use rows \(p\), a row of \(A\) seeing a chosen \(q\),
+and a row of \(A\) missing it, against the outside column, \(q\), and
+a column of \(B\) seen by \(p\). The dual argument rules out further
+rows. This exhausts the component.
+
+If two distinct rows of \(A\) missed the same \(q\), they would differ
+on some other \(q'\in Q\). Put any \(p\in P\) first and then those
+rows, with the one seeing \(q'\) first. Take columns \(q,q'\) and a
+column of \(B\) seen by \(p\). This is a three-ladder. Thus each \(q\)
+misses at most one row of \(A\). Two such columns missing the same row
+would be twins. The dual statement handles the holes in \(P\times B\).
+The two sets of holes lie on disjoint row and column sets and hence
+form a matching together.
+\end{proof}
+
+The \(C_4\)-free case left open by Proposition~\ref{prop:twins} includes
+the base graphs \(B_d\) of unbounded degree. They survive twin
+reduction. Indeed two distinct base vertices on one side with identical
+neighborhoods of size at least two would create a \(4\)-cycle.
+This explains the use of a link between two representatives in the
+exact prediction above.
+
+\paragraph{Joint sparsity.}
+On \(m^2\) cells \((i,j)\), put a row hub adjacent to each cell of its
+row and a column hub adjacent to each cell of its column. Each family
+of stars is a forest. Their union is even \(C_4\)-free, since two
+distinct hubs share at most one cell. Take one branch set per row
+consisting of its hub and cells, and singleton branch sets for the
+column hubs. These exhibit a depth-one \(K_{m,m}\) minor. Pairing
+corresponding row and column branch sets gives a clique minor of
+depth at most two, using each row hub as center and the diagonal cell
+to reach the paired column hub. The case \(m=9\) is checked in
+\texttt{verify.py}. Section~\ref{sec:host} excludes this failure by
+using a single component argument on paths in the entire host.
+
+\section*{Scope and finite checks}
+
+The proof is existential. It gives no decision procedure for obtaining
+the formulas from a presentation of the class. The hosts may use
+equivalence classes of tuples of fixed length. Their construction need
+not be a copying transduction from the inputs.
+
+The companion program \texttt{verify.py} runs eight groups of finite
+checks. These include the joint minor example above, \(50{,}625\)
+projection diagrams and exact recovery of \(390{,}625\) ordered pairs
+from a tagged host. The general bounds follow from the proofs in the
+paper. No formal proof checking is included in this release.
+
+\section*{Author contributions and AI disclosure}
+
+Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{9}
+
+\bibitem{bs}
+John T. Baldwin and Saharon Shelah.
+\href{https://doi.org/10.1305/ndjfl/1093870870}{Second-order quantifiers
+and the complexity of theories}.
+\emph{Notre Dame Journal of Formal Logic} 26(3), 229--303, 1985.
+
+\bibitem{bl}
+Samuel Braunfeld and Michael C. Laskowski.
+\href{https://doi.org/10.1090/btran/94}{Characterizations of monadic NIP}.
+\emph{Transactions of the American Mathematical Society, Series B}
+8, 948--970, 2021.
+\href{https://doi.org/10.1090/btran/209}{Corrigenda} in the same journal,
+11, 1226--1232, 2024.
+
+\bibitem{flatness}
+Jan Dreier, Nikolas M\"ahlmann, Sebastian Siebertz and Szymon Toru\'nczyk.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2023.125}{Indiscernibles and
+flatness in monadically stable and monadically NIP classes}.
+In \emph{50th International Colloquium on Automata, Languages, and
+Programming (ICALP 2023)}, LIPIcs 261, 125:1--125:18.
+Schloss Dagstuhl, 2023.
+
+\bibitem{sparsity}
+Jaroslav Ne\v{s}et\v{r}il and Patrice Ossona de Mendez.
+\href{https://doi.org/10.1007/978-3-642-27875-4}{\emph{Sparsity:
+Graphs, Structures, and Algorithms}}.
+Algorithms and Combinatorics 28. Springer, 2012.
+
+\bibitem{rankwidth}
+Jaroslav Ne\v{s}et\v{r}il, Patrice Ossona de Mendez, Micha{\l} Pilipczuk,
+Roman Rabinovich and Sebastian Siebertz.
+\href{https://doi.org/10.1137/1.9781611976465.120}{Rankwidth meets
+stability}.
+In \emph{Proceedings of the 2021 ACM--SIAM Symposium on Discrete
+Algorithms (SODA)}, 2014--2033. SIAM, 2021.
+
+\bibitem{om21}
+Patrice Ossona de Mendez.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2021.2}{First-order
+transductions of graphs (invited talk)}.
+In \emph{38th International Symposium on Theoretical Aspects of
+Computer Science (STACS 2021)}, LIPIcs 187, 2:1--2:7.
+Schloss Dagstuhl, 2021.
+
+\bibitem{shelah}
+Saharon Shelah.
+\href{https://shelah.logic.at/papers/c/}{\emph{Classification Theory
+and the Number of Nonisomorphic Models}}, second edition.
+Studies in Logic and the Foundations of Mathematics 92.
+North-Holland, Amsterdam, 1990.
+
+\end{thebibliography}
+\end{document}

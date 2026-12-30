@@ -1,0 +1,33 @@
+{
+  "title": "Sparsification of Monadically Stable Graph Classes by First-Order Transductions",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-30",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "We prove that every monadically stable class of finite simple graphs is contained, up to isomorphism, in the image of one nowhere dense class under a single first-order transduction. We form a bounded hierarchy of row and column profiles by taking majorities with few exceptions at each coordinate. At each pair of levels, a first-order formula predicts the relation from higher levels with a biclique-free error. The proof uses projections of tuple quotients into elementary submodels and an alternating sum that forces agreement on a shared visible type. We prove nowhere density for the union of the error relations and the links to the output vertices. The decoder uses unary predicates and needs no copying. We also exhibit a monadically stable class of ladder height two on which no fixed number of rounds of marked rectangle removal with copied vertex labels and biclique-free incidences reduces the height to one. The companion script verify.py checks finite examples and identities in eight test groups.",
+  "keywords": [
+    "monadic stability",
+    "first-order transductions",
+    "nowhere dense graph classes",
+    "finite model theory",
+    "structural graph theory"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite this release if you use the finite verification software."
+type: software
+title: "Sparsification of Monadically Stable Graph Classes by First-Order Transductions"
+authors:
+  - family-names: "Peng"
+    given-names: "Qian"
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: "Wu"
+    given-names: "Peiwei"
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+version: "1.0.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification"
+abstract: >-
+  Eight finite checks accompany the paper on first-order transductions
+  of nowhere dense graph classes. They cover ladder patterns, marked
+  rectangles, shallow minors, majority profiles, projection identities
+  and exact decoding from a tagged graph.
+keywords:
+  - monadic stability
+  - first-order transductions
+  - nowhere dense graph classes
+  - finite model theory
