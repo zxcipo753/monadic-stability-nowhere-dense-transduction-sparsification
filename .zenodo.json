@@ -2,7 +2,7 @@
   "title": "Constructive Sparsification of Monadically Stable Relational Structures by First-Order Transductions",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -26,7 +26,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification",
+      "identifier": "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification/releases/tag/v2.0.1",
       "relation": "isSupplementedBy",
       "scheme": "url",
       "resource_type": "software"

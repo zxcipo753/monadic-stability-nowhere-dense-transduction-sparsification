@@ -129,6 +129,33 @@ def check_ternary_profiles():
     return tests, ranks[0], ranks[7]
 
 
+def check_four_ary_profiles():
+    # R(x,g,y,z) selects group g except for residue -(y+z) modulo k.
+    # All tests with the same column give identical votes.
+    k, limit = 17, 2
+    columns = {
+        (g, frozenset(x for x in range(2 * k)
+                      if x // k == g and (x + y + z) % k != 0))
+        for g, y, z in product(range(2), range(k), range(k))
+    }
+    assert len(columns) == 2 * k
+    count = 0
+    for group in range(2):
+        base = {group * k + i for i in range(k)}
+        other = set(range(2 * k)) - base
+        # Try the full group and every replacement of one member by an
+        # outsider. Order does not affect the majority of a list.
+        lists = [base] + [(base - {x}) | {u} for x, u in product(base, other)]
+        for members in lists:
+            assert len(members) == k
+            for g, column in columns:
+                votes = len(members & column)
+                assert min(votes, k - votes) <= limit
+                assert (votes > k // 2) == (g == group)
+            count += 1
+    return count
+
+
 def components(adj, base):
     """Components off a base and their entire neighborhoods in that base."""
     unseen = set(adj) - base
@@ -171,6 +198,29 @@ def small_graphs():
     )
 
 
+def other_stream_allowed(u, w, n, s, vn):
+    # Neighbors in N cannot lie in both u and w. If w misses N, it must
+    # lie in a different off-N component from the tested copy s.
+    return w != u and not (w & vn) and (bool(w & n) or not (w & s))
+
+
+def check_contact_hypotheses():
+    # Off M = {0}, let u = {1}, w = {2} and take the off-N component
+    # containing 0. The last two examples each violate one condition.
+    for edges, n, allowed in [
+        ([(0, 1)], {1, 2}, True),
+        ([(0, 1), (0, 2)], {1, 2}, False),
+        ([(0, 1), (0, 2)], {1}, False),
+    ]:
+        graph = simple_graph(3, edges)
+        left = components(graph, {0})
+        u, um = next(pair for pair in left if 1 in pair[0])
+        w, _ = next(pair for pair in left if 2 in pair[0])
+        v, vn = next(pair for pair in components(graph, n) if 0 in pair[0])
+        assert u & n and um & v and vn & u
+        assert other_stream_allowed(u, w, n, v, vn) == allowed
+
+
 def check_contacts():
     # Equal boundary is necessary for copies. Allow all components with
     # that boundary as candidates, subject to the indicated hypotheses.
@@ -199,12 +249,7 @@ def check_contacts():
                     counts[1] += 1
                     for s in copies_v:
                         for w, wm in left:
-                            if w == u or w & vn:
-                                # The latter violates the two-neighbor restriction.
-                                continue
-                            if not w & n and w & s:
-                                # A common-position stream would have to be
-                                # in a different component from this V-copy.
+                            if not other_stream_allowed(u, w, n, s, vn):
                                 continue
                             for z, zm in left:
                                 if z != u and zm == wm:
@@ -226,6 +271,51 @@ def check_branch_sets(graph, branches, centers, radius):
         assert reached == branch
     for a, b in combinations(branches, 2):
         assert any(graph[x] & b for x in a)
+
+
+def path_sentence(graph, order, radius):
+    """Try each choice of centers and two paths per connecting edge."""
+    def paths(path):
+        yield path
+        if len(path) <= radius:
+            for v in graph[path[-1]]:
+                if v not in path:
+                    yield from paths(path + (v,))
+
+    options = {v: list(paths((v,))) for v in graph}
+    pairs = list(combinations(range(order), 2))
+
+    def extend(centers, branches, index):
+        if index == len(pairs):
+            check_branch_sets(graph, branches, centers, radius)
+            return True
+        i, j = pairs[index]
+        for p, q in product(options[centers[i]], options[centers[j]]):
+            if q[-1] not in graph[p[-1]]:
+                continue
+            trial = branches.copy()
+            trial[i] = branches[i].union(p)
+            trial[j] = branches[j].union(q)
+            if any(trial[a] & trial[b] for a, b in pairs):
+                continue
+            if extend(centers, trial, index + 1):
+                return True
+        return False
+
+    return any(extend(centers, [{v} for v in centers], 0)
+               for centers in combinations(graph, order))
+
+
+def check_path_sentence():
+    # On a cycle a triangle minor fits exactly when its three branches
+    # can cover the cycle with at most 2r+1 vertices per branch.
+    for n in (3, 4, 9, 10):
+        cycle = simple_graph(n, [(v, (v + 1) % n) for v in range(n)])
+        for radius in range(3):
+            assert path_sentence(cycle, 3, radius) == (n <= 6 * radius + 3)
+    star = simple_graph(4, [(0, 1), (0, 2), (0, 3)])
+    assert not path_sentence(star, 3, 1)
+    assert path_sentence(simple_graph(4, combinations(range(4), 2)), 4, 0)
 
 
 def check_minor_examples():
@@ -292,6 +382,37 @@ def read_predicate(graph, tags, name, x, y):
     left = graph[x] & tags.get(("L", name), set())
     right = graph[y] & tags.get(("R", name), set())
     return any(graph[u] & right for u in left)
+
+
+def check_simple_graph_output():
+    # Each ordered pair has a private three-step walk. Vary only the
+    # left marks on this fixed host to realize every binary test.
+    n = 3
+    pairs = list(product(range(n), repeat=2))
+    left = range(n, n + len(pairs))
+    right = range(left.stop, left.stop + len(pairs))
+    edges = []
+    for (x, y), lft, rgt in zip(pairs, left, right):
+        edges.extend([(x, lft), (lft, rgt), (rgt, y)])
+    host = simple_graph(right.stop, edges)
+    simple = 0
+    for bits in range(1 << len(pairs)):
+        marks = {
+            ("L", "D"): {v for i, v in enumerate(left) if bits & (1 << i)},
+            ("R", "D"): set(right),
+        }
+        raw = {(x, y) for x, y in pairs if read_predicate(host, marks, "D", x, y)}
+        assert raw == {pair for i, pair in enumerate(pairs) if bits & (1 << i)}
+        wrapped = {(x, y) for x, y in raw if x != y and (y, x) in raw}
+        assert all(x != y and (y, x) in wrapped for x, y in wrapped)
+        for x, y in combinations(range(n), 2):
+            required = (1 << (n * x + y)) | (1 << (n * y + x))
+            assert ((x, y) in wrapped) == (bits & required == required)
+        if all(x != y and (y, x) in raw for x, y in raw):
+            assert wrapped == raw
+            simple += 1
+    assert simple == 8
+    return 1 << len(pairs), simple
 
 
 def check_graph_decoder():
@@ -449,8 +570,12 @@ def main():
         raise RuntimeError("run with assertions enabled")
     print("support partitions and majority counts", check_support_and_majorities())
     print("ternary profile tests and ranks", check_ternary_profiles())
+    print("four-ary profile presentations", check_four_ary_profiles())
+    check_contact_hypotheses()
     print("component contact cases", check_contacts())
+    check_path_sentence()
     print("orders of both exhibited minors", check_minor_examples())
+    print("binary tests and preserved simple graphs", check_simple_graph_output())
     print("ordered four-argument queries", check_graph_decoder())
     print("pairs of the complete Gaifman graph", check_gaifman_loss())
     print("ternary tables by first passing description", check_local_search())

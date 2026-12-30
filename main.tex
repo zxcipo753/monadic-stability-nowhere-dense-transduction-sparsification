@@ -56,7 +56,7 @@ away from finitely many exceptional pair relations, even when different
 pairs of coordinates vary in two realizations. The polynomial exponent
 may depend on the class and vocabulary. We claim neither a
 class-independent exponent nor near-linear time. The proof is
-self-contained and has no Lean~4 formalization.
+self-contained.
 \end{abstract}
 
 \section*{Introduction}
@@ -89,6 +89,16 @@ reached in at most \(r\) steps inside the set. A class is \emph{nowhere
 dense} if for every integer \(r\ge0\) the orders of such minors are
 uniformly bounded.
 
+\paragraph{Input convention.}
+The universe is enumerated by the indices \(0,\ldots,n-1\).
+We use ordinary binary notation for \(n\) and the indices, without
+padding. Each relation is given by a bit table in tuple order or by
+a list of distinct tuples, one occurrence of each true tuple.
+Entries within a tuple may repeat. A nullary symbol takes one bit.
+The time bounds below use this representation. For padded or
+redundant lists, reading and normalization cost additional time
+measured in the actual input length.
+
 \begin{mainthm}[Constructive sparsification]\label{thm:main}
 Fix a finite relational vocabulary \(\Sigma\), allowing nullary
 symbols. There is a deterministic algorithm \(E_\Sigma\) taking only
@@ -114,25 +124,69 @@ decoder for \(E_\Sigma\). For any requested depth \(r\) it can compute
 an excluded clique order for the hosts of either construction.
 \end{mainthm}
 
-We use explicit relation tables or lists of tuples on an enumerated
-universe. No closure or decidability hypothesis on \(\cC\) is imposed.
+No closure or decidability hypothesis on \(\cC\) is imposed.
 The encoder may create vertices from equivalence classes of tuples.
 The copying restriction concerns the recovery of \(A\) from the
-marked graph. The bounds in the second assertion can be given by an
-oracle, and each computation uses only finitely many of its values.
+marked graph. Coverage is one-way. Other markings may give additional
+outputs, and we claim neither a reverse FO transduction nor recovery
+of a prescribed preimage. The bounds in the second assertion can be
+given by an oracle, and each computation uses only finitely many of
+its values.
 
-\paragraph{Background.}
-For graphs the structural assertion is the sparsification conjecture
-of Ossona de Mendez~\cite[Conjecture~3.1]{om21}. Stability theory
-relates the order property to the behavior of types~\cite{shelah}.
-Baldwin and Shelah studied the effect of arbitrary unary predicates
-on a theory~\cite{bs}. On the graph side, shallow minors are central
-to the theory of sparse classes~\cite{sparsity}. In the setting of
-bounded rankwidth, Ne\v{s}et\v{r}il, Ossona de Mendez, Pilipczuk,
-Rabinovich and Siebertz studied recovery by transductions from
-bounded treewidth~\cite{rankwidth}. Here we place no width bound
-on the input. All the arguments below are given directly, in
-ordinary set theory with choice.
+\paragraph{Version history.}
+Our earlier version v1.0.0~\cite{pw1}
+(DOI \href{https://doi.org/10.5281/zenodo.25781701}{10.5281/zenodo.25781701})
+proved the structural theorem for finite simple graphs and included
+the height-two obstruction to marked rectangle removal retained in
+Appendix~\ref{sec:obstruction}. The main extensions in
+Sections~\ref{sec:two}--\ref{sec:effective} treat arbitrary finite
+arities, compare different pairs of varying positions and give the
+encoder and the compiler.
+
+\paragraph{Graph representations.}
+For simple graphs the structural assertion answers the sparsification
+conjecture of Ossona de Mendez~\cite[Conjecture~3.1]{om21}. Shallow
+minors are central to the theory of sparse classes~\cite{sparsity}.
+For graphs of bounded rankwidth, Ne\v{s}et\v{r}il, Ossona de Mendez,
+Pilipczuk, Rabinovich and Siebertz studied recovery by transductions
+from bounded treewidth~\cite{rankwidth}.
+
+Braunfeld, Ne\v{s}et\v{r}il, Ossona de Mendez and Siebertz
+represent hereditary stable graph classes by quasi-bushes in an
+\emph{almost nowhere dense} class, with existential
+recovery~\cite[Theorem~59 and Claim~60]{bnos}. This covers monadically stable
+graph classes as well. Their induced-subgraph closures are stable,
+since a unary mark can select an induced subgraph and every quantifier
+can be restricted to that mark.
+
+Dreier, Gajarsk\'{y} and Pilipczuk give polynomial-time constructions
+for graphs. Under monadic stability and inherently linear neighborhood
+complexity they obtain bounded-expansion hosts in \(O(n^4)\)
+time~\cite[Theorem~1]{dgp}. For every monadically stable graph class
+they obtain almost nowhere dense hosts in
+\(O_\varepsilon(n^{4+\varepsilon})\) time for each
+\(\varepsilon>0\)~\cite[Appendix~A, Theorem~41]{dgp}. Here and below the theorem
+numbers for these two papers refer to their full versions.
+
+The distinction concerns the size parameter. In the almost nowhere
+dense bound of~\cite[Definition~37]{dgp}, the density of shallow
+minors at each fixed depth may grow subpolynomially in the order of
+the whole host. For example, add \(2^t\) isolated vertices to \(K_t\).
+At most \(t\) branch sets can be incident with edges, so the density
+at every depth is \(O(t)\), yet the depth-zero clique orders are
+unbounded. Theorem~\ref{thm:main} excludes a fixed clique order at
+each depth, for arbitrary finite relational vocabularies. One
+deterministic encoder per vocabulary constructs both the host and its
+marks from the input alone. Its polynomial exponent may depend on
+the promised class.
+
+\paragraph{Logical background.}
+Stability theory relates the order property to the behavior of
+types~\cite{shelah}. Sections~\ref{sec:logic}--\ref{sec:joint}
+derive the facts we need about dependence, components and sparsity
+from ladder bounds for finite sets of marked real elements. The
+references give historical context. We prove all ingredients directly
+in ordinary set theory with choice.
 
 \paragraph{Why arity matters.}
 Suppose a partition has classes of different sizes and \(R(x,y,z)\)
@@ -283,8 +337,23 @@ elementary unions, by formula induction taking existential witnesses
 in later stages. We may work in countable structures throughout.
 Close a countable set under chosen witnesses for existential formulas
 and iterate countably often. Induction on formulas proves elementarity.
-Include representatives for any interpreted points. In particular a
-finite configuration in any model occurs in a countable one.
+Include representatives for any interpreted points.
+
+\paragraph{Countable reduction.}
+Before choosing bases or joining diagrams we retain only countably
+many designated entries and work in countable models. In particular,
+given a pair over \(M\preceq B\), name \(M\) by a predicate in \(B\)
+and take a countable elementary substructure of this expansion.
+Retain the pair, its representatives, and any finite parameters and
+witnesses for the algebraicity assertions in use, with representatives
+in \(M\) for its interpreted parameters. Write \(B_0\) for the reduct
+and \(M_0=M\cap B_0\). For each formula the assertion that an
+existential test over the predicate has a witness there whenever it
+has a witness in the ambient model is first-order. It passes to the
+substructure, so \(M_0\preceq B_0\). The finite fiber bounds, membership
+or nonmembership in the base, and the complete type of the designated
+tuple over the empty set are preserved. All subsequent extensions
+and diagram joins can thus start from countable data.
 
 \paragraph{Ramsey thinning.}
 For finitely many colors on increasing tuples of a fixed length,
@@ -489,6 +558,16 @@ existing tuples over \(M\) unchanged.
 
 \subsection{The effect of a single marked element}
 
+With independence read as finite satisfiability, the alternative in
+Lemma~\ref{lem:one} is the finite-satisfiability dichotomy of
+Braunfeld and Laskowski~\cite[Definition~3.1 and Theorem~1.1]{bl}
+(see also the corrigenda~\cite{blcorr}). Their characterization of
+monadic NIP (absence of the independence property in all unary
+expansions) concerns complete theories with infinite models. Here
+\(\Gamma\) need not be complete, and in infinite models we only
+control finite marks on real elements. We derive the alternative
+directly by marking finitely many witnesses.
+
 \begin{lemma}[Adding one real element]\label{lem:one}
 For finite real tuples \(a,b\) and one real element \(z\),
 \begin{equation}\label{eq:one}
@@ -529,6 +608,12 @@ Existentially testing this one finite mark produces ladders of
 arbitrary order on the two tuple blocks, contrary to
 Lemma~\ref{lem:tuples}.
 \end{proof}
+
+The decomposition into components over a model has its antecedents
+in Baldwin and Shelah's analysis of coding and dependence of singletons
+under unary expansions~\cite[\S4.2, Remark~4.2.5, Lemma~4.2.6 and
+Theorem~4.2.9]{bs}. We give the product formulation for real elements
+and then extend it to the quotient sorts used as vertices.
 
 \begin{proposition}[Real components]\label{prop:real}
 Dependence on real elements outside \(M\) is an equivalence relation.
@@ -631,6 +716,26 @@ tuples are independent, forcing these components to differ.
 
 \section{Joint sparsity and finite invariant families}\label{sec:joint}
 
+For monotone classes of finite relational structures, Braunfeld,
+Dawar, Eleftheriadis and Papadopoulos proved that NIP is equivalent
+to nowhere density of the Gaifman graphs~\cite[Theorem~1.1]{bdep}.
+Dreier, M\"ahlmann, Siebertz and Toru\'nczyk developed flip-flatness
+and indiscernible sequence methods for graphs~\cite[Theorems~3 and~10]{dmst}.
+Przybyszewski and Toru\'nczyk relate nowhere density of Gaifman
+graphs to stability of the monotone closure and to monadic stability
+together with weak sparsity of the Gaifman graphs~\cite[Theorem~10]{pt}.
+They connect forking over models with flip independence at all
+radii~\cite[Theorem~16]{pt} and characterize monadic stability of
+relational classes by flip-flatness and a separation
+game~\cite[Theorem~19]{pt}.
+
+Here the input Gaifman graphs may be complete. Moreover, an arbitrary
+unary mark on a quotient sort pulls back to a set of real tuples,
+which need not be specified by unary marks on their entries.
+Proposition~\ref{prop:support} lets us work instead with the unique
+real component supporting each allowed point outside the model.
+We use this support to control paths across all stored predicates.
+
 \begin{definition}[Sparse encoding]\label{def:encoding}
 A sparse encoding has finitely many disjoint tagged allowed sorts,
 FO unary predicates and FO binary predicates, each binary predicate
@@ -698,8 +803,9 @@ For a bit test \(D(w,z)\) a full binary decision tree of depth \(d\)
 has tests \(z\) at its internal nodes and outgoing edges labeled
 \(0,1\). Every root-to-leaf path of answers must be realized by a
 single row \(w\). The row rank \(\rk D\), also called the Littlestone
-dimension, is the supremum of such depths, with rank \(-1\) for no
-rows. A row's \emph{profile} is the function \(z\mapsto D(w,z)\).
+dimension~\cite{littlestone}, is the supremum of such depths, with
+rank \(-1\) for no rows. A row's \emph{profile} is the function
+\(z\mapsto D(w,z)\).
 \end{definition}
 
 \begin{lemma}[Finite rank]\label{lem:rank}
@@ -793,8 +899,9 @@ such sorts later does not change freeness.
 \begin{lemma}\label{lem:free}
 A pair type is free if and only if it has a realization by two
 independent points outside some elementary submodel \(N\). For an
-existing realization of a free pair one can find such an \(N\) in
-an elementary extension, keeping any other designated entries.
+existing realization of a free pair in a countable model one can
+find such an \(N\) in a countable elementary extension, keeping the
+pair and any other designated entries.
 \end{lemma}
 
 \begin{proof}
@@ -830,9 +937,12 @@ empty set is not free.
 \end{lemma}
 
 \begin{proof}
-Suppose the type is free. By Lemma~\ref{lem:free} work in a common
-extension with \(a,b\) independent outside \(N\). Their supports
-over \(N\) are distinct components \(A,B\).
+Suppose the type is free. First apply the countable reduction of
+Section~\ref{sec:logic} to the pair over \(M\), retaining the data
+for both algebraicity assertions. Write \(M\) for the resulting
+countable base. By Lemma~\ref{lem:free} work in a common countable
+extension with \(a,b\) independent outside a second countable base
+\(N\). Their supports over \(N\) are distinct components \(A,B\).
 
 \emph{Copies over the first base.}
 Starting with \(t_0=(a,b)\), choose pairs \(t_i=(a_i,b_i)\) so
@@ -918,7 +1028,7 @@ positions \(i,j\) such that
 \end{lemma}
 
 \begin{proof}
-Realize a chosen pair independently outside a model \(M_0\) by
+Realize a chosen pair independently outside a countable model \(M_0\) by
 Lemma~\ref{lem:free} and add the remaining entries by type.
 Group the positions supported in the two chosen components into
 nonempty blocks \(I,J\). By Proposition~\ref{prop:support} the two
@@ -934,7 +1044,7 @@ the remaining entries evaluate their own type. The same ultrafilters,
 viewed as supported on \(M_0\) inside \(M\), give independence over
 \(M\). Every block entry stays outside \(M\) by the equality test.
 
-Minimize \(|I|+|J|\) among all realizations with two nonempty
+Minimize \(|I|+|J|\) among such countable configurations with two nonempty
 independent blocks outside the base entrywise and all other positions
 inside it. We no longer insist on a single support per block.
 Suppose \(i,j\in I\) are distinct and \(x_i\notin\acl(Mx_j)\).
@@ -1132,6 +1242,9 @@ complete type over the empty set in the visible language. Then their
 \end{theorem}
 
 Assume to the contrary that the bits are \(0,1\), respectively.
+First retain the pointed tuples and their representatives in
+countable elementary substructures as in Section~\ref{sec:logic}.
+Translation of visible formulas preserves the type comparison.
 Apply Lemma~\ref{lem:two} separately to the two complete full types.
 Denote the bases by \(M,N\) and the respective two-element sets of
 varying positions by \(I,J\). Take the joint streams of
@@ -1492,6 +1605,30 @@ A fixed \(w\) belongs to at most one target copy in each family,
 giving the contradiction~\eqref{eq:orbit}. This exhausts the cases
 and proves Theorem~\ref{thm:agreement}.
 
+\paragraph{Which tests stay visible?}
+The table lists the components swapped with their copies and the
+promotion retained while testing a stream entry or replacing \(y\).
+In the last two rows the indicated swaps generate \(G\).
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+Case & Swaps and action & Fixed pointwise & Other promotion\\
+\hline
+Exclusive \(i,j\) & \(U_i\), move \(q_j\) &
+  a subsequence of stream \(j\) on side two & \(p_h\)\\
+One common role & \(U_a,V_b\), orbit \(Gp_c\) &
+  stream \(c\) on side one & \(p_a\) or \(q_b\)\\
+Same pair & \(U,U'\), orbit \(Gq'\) &
+  \(V'\), hence \(y\) & \(z\notin V'\)
+\end{tabular}
+\end{center}
+A visible automorphism need not preserve the relation presenting
+a profile. In the first two rows a fixed infinite subsequence gives
+equality of answers in the presence of the other promotion, without
+identifying the profile vertices. The last row uses replacement at
+the fixed point \(y\) and needs no fixed subsequence.
+
 \subsection{A finite predictor}
 
 \begin{corollary}\label{cor:predictor}
@@ -1648,13 +1785,28 @@ order at least two. All output vertices already occur in the marked
 graph, as required.
 \end{proof}
 
+\paragraph{Simple graph outputs.}
+When the requested output is a simple graph, let \(\psi(x,y)\) be
+the decoded adjacency test on the selected domain. Use
+\[
+                x\ne y\land\psi(x,y)\land\psi(y,x).
+\]
+This gives a simple graph for arbitrary marks and preserves every
+correctly decoded simple graph. Apply this convention to the final
+adjacency test only. General relational outputs keep their ordered
+arguments and diagonal entries.
+
 \section{Effective construction}\label{sec:effective}
 
 There are two different uses of the structural result. One can try
 descriptions on a given finite structure and accept the first that
 works there. Alternatively one can certify a single description on
 an entire theory. The former requires no class data. The latter
-will compute all choices in advance from numerical bounds.
+will compute all choices in advance from numerical bounds. The
+comparison with the graph algorithms of~\cite[Theorems~1 and~41]{dgp}
+concerns the range of inputs, the sparsity guarantee and the data
+supplied to each procedure. We do not obtain their running-time
+exponents.
 
 \subsection{Descriptions and a local first-order check}
 
@@ -1784,7 +1936,9 @@ class \(\cD\) for all depths. Only finitely many tag names occur on
 the class. A single decoder takes a finite disjunction over this
 prefix, guarding the domain and each output test by the corresponding
 index tag on the marker. Include the empty branch and the nullary
-tests. No FO formula has to parse an unbounded string index.
+tests. For simple graph outputs apply the adjacency convention of
+Section~\ref{sec:assembly} to the guarded disjunction. No FO formula
+has to parse an unbounded string index.
 
 For the running time, fix a description \(P\). Flatten the tests
 for checking, enumeration and construction, renaming bound variables
@@ -1800,13 +1954,23 @@ Indeed there are \(O_P((n+2)^w)\) candidate vertices and
 \(O_P((n+2)^{2w})\) ordered pairs. Each formula needs at most
 \((n+2)^v\) assignments up to a fixed syntax factor. Even scanning
 an entire input table per atomic lookup costs at most a constant
-times \((n+2)^a\) entries. Pairwise comparisons, linear scans for
-output indices and the bit lengths of names and indices fit in the
-remaining factors. Explicit lists of distinct tuples can first be
-converted into tables by these same bounds. Constants can be
-computed by counting the loops, formula occurrences and output
-fields. String generation, syntax checks and substitutions for the
-fixed prefix have bounded cost independent of \(n\). Summing over
+times \((n+2)^a\) entries. Convert lists of distinct tuples into
+tables by scanning the list once per possible tuple, using at most
+\(O_\Sigma((n+2)^{2a})\) entry comparisons.
+
+For concreteness use sequential tapes for tables, representatives
+and output, with binary loop counters. Charge a step per bit read,
+written or moved past. Each index or counter has
+\(O_P(\log(n+2))\) bits. For each candidate pair even a full scan
+of the vertex and edge lists to locate indices costs at most
+\(O_P((n+2)^{2w})\) records. Rewinding a tape doubles the scan cost
+at most. Bounding each counter update, copy or comparison by a
+constant times \((n+2)^2\) bit steps leaves room in~\eqref{eq:time}.
+To compute \(C_P\), bound record widths from the numbers of fields
+and their index ranges, multiply costs by the indicated loop bounds
+and add over formula occurrences and scans. String generation,
+syntax checks and substitutions for the fixed prefix have bounded
+cost independent of \(n\). Summing over
 that prefix proves the class-dependent polynomial bound.
 \end{proof}
 
@@ -1831,8 +1995,13 @@ numerical bounds.
 \end{theorem}
 
 \begin{proof}
-Enumerate \(\Gamma\) by the finite-list substitutions, caching
-answers and increasing any bound below one to one. Dovetail
+Enumerate pairs consisting of a formula with its palette and a
+matching vector of list lengths. Use a finite alphabet with
+delimiters and binary integers, ordering valid codes by length and
+then lexicographically. Every pair occurs after finitely many others,
+including those with empty lists or palette. Form the corresponding
+axioms of \(\Gamma\) by finite-list substitution, caching answers
+and increasing any bound below one to one. Dovetail
 descriptions, finite axiom prefixes and ground-instance prefixes.
 More explicitly, run the following search.
 \begin{quote}
@@ -1849,9 +2018,11 @@ instances have no satisfying Boolean assignment, return \(P\).
 Otherwise continue the search.
 \end{enumerate}
 \end{quote}
-Use consistent fresh symbols per sentence, add a constant when
-needed and retain all terms produced by the substitutions, even
-when deeper than the substitution budget. Instantiate the universal
+Keep one permanent fresh ground constant at all stages. Name each
+witness function by its sentence identifier and existential position,
+using the same names whenever the sentence recurs. Retain all terms
+produced by the substitutions, even when deeper than the
+substitution budget. Instantiate the universal
 equality and congruence laws in the same enumeration. Every stage
 is a finite truth-table computation once its bounds are given.
 
@@ -1888,7 +2059,10 @@ the finite tags and translate the vertices back to real
 representatives. By Theorem~\ref{thm:joint} on the passing subclass
 some \(b\) gives inconsistency even allowing infinite models, so the
 search terminates. For local search repeat for every valid description
-in the finite prefix and take the maximum with two.
+in the finite prefix and take the maximum with two. Each requested
+depth may require additional bound queries. Its finite record of
+answers together with the compilation record suffices to replay
+that computation. No single finite record for all depths is required.
 \end{proof}
 
 Together, Theorems~\ref{thm:local} and~\ref{thm:compiler} prove
@@ -2242,17 +2416,23 @@ chosen rows distinguished.
 Order the four rows by their original ladder indices and take the
 column at the second index. At most one of the four disjoint regions
 contains its original vertex. Hence two rows requiring opposite bits
-lie in different regions both avoiding the column.
+lie in different regions both avoiding the column. Call these
+selected regions \(A,B\), respectively.
 
 \medskip
 \noindent
 \emph{Matching selections across the boundary.}
-Compare the colored graph to itself with the first of these two rows
-corresponding to the second and the column fixed. Use one local matching
-strategy from the first region on the left to the second on the
-right and a separate one for the other two regions. Each strategy
-allows selections on either side. Fix all points outside the two
-regions. Start with lower depth
+Compare the colored graph to itself, matching the row of \(A\) on
+the left to the row of \(B\) on the right and fixing the column.
+Use two independent local matching strategies,
+\[
+ A_{\mathrm{left}}\leftrightarrow B_{\mathrm{right}}
+ \qquad\text{and}\qquad
+ B_{\mathrm{left}}\leftrightarrow A_{\mathrm{right}}.
+\]
+Each allows selections on either side. Fix every point outside
+\(A\cup B\), including both discarded candidate regions.
+Start with lower depth
 \(l=0\) in the ball case and \(l=D\) in the branch case, and upper
 depth \(u=l+R+1\). The distinguished rows have depth at most \(l\).
 For a selection at depth \(e\) in either region, use the following
@@ -2460,33 +2640,89 @@ The companion program \texttt{verify.py} checks finite instances of
 the support partition and majority inequalities. For the two group
 profiles in each role of Example~\ref{ex:ternary} it compares every
 possible last promotion at each subset of roles and computes the
-exact decision-tree ranks of the resulting tables. It also tests
-conditional component intersection implications on small graphs,
-checks the exhibited branch sets from
-Propositions~\ref{prop:incidence} and~\ref{prop:forests}, and checks
+exact decision-tree ranks of the resulting tables. For a four-argument
+relation it checks that changing one member of a group list preserves
+the profile. The component tests include examples satisfying and
+violating the contact hypotheses. Their counts concern conditional
+intersection tests on small graphs. Equal base neighborhoods alone
+do not certify a component swap or prove agreement.
+
+The program checks the exhibited branch sets from
+Propositions~\ref{prop:incidence} and~\ref{prop:forests}, evaluates
+the path condition for shallow minors on small graphs and checks
 the Gaifman graph and recovered partition in a finite instance of
 Proposition~\ref{prop:gaifman}.
 
 Further tests decode ordered four-argument queries, including
 repeated entries, and check diagonal predicates, nullary marks and
-the empty case. On all ternary tables on a two-element universe
+the empty case. Varying marks on one host tests the simple graph
+convention on all binary relations on three elements.
+On all ternary tables on a two-element universe
 the program selects from three specified descriptions and recovers
 the true tuples through graph projections. These finite tests do
 not implement the general compiler or certify the universal
 statements. The structural bounds, correctness and termination are
-proved mathematically. There is no Lean~4 formalization.
+proved mathematically.
 
 \section*{Acknowledgments and AI Assistance Disclosure}
 
 Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\raggedright
 
 \bibitem{bs}
 John T. Baldwin and Saharon Shelah.
 \href{https://doi.org/10.1305/ndjfl/1093870870}{Second-order quantifiers
 and the complexity of theories}.
 \emph{Notre Dame Journal of Formal Logic} 26(3), 229--303, 1985.
+
+\bibitem{bdep}
+Samuel Braunfeld, Anuj Dawar, Ioannis Eleftheriadis and Aris Papadopoulos.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2023.119}{Monadic NIP in
+monotone classes of relational structures}.
+In \emph{ICALP 2023}, LIPIcs 261, article 119, 2023.
+Full version \href{https://arxiv.org/abs/2302.05695}{arXiv:2302.05695}.
+
+\bibitem{bl}
+Samuel Braunfeld and Michael C. Laskowski.
+\href{https://doi.org/10.1090/btran/94}{Characterizations of monadic NIP}.
+\emph{Transactions of the American Mathematical Society, Series B} 8, 2021.
+\href{https://math.umd.edu/~laskow/Pubs/MonadicNIP.pdf}{Corrected text}.
+
+\bibitem{blcorr}
+Samuel Braunfeld and Michael C. Laskowski.
+\href{https://doi.org/10.1090/btran/209}{Corrigenda to
+``Characterizations of monadic NIP''}.
+\emph{Transactions of the American Mathematical Society, Series B} 11, 2024.
+
+\bibitem{bnos}
+Samuel Braunfeld, Jaroslav Ne\v{s}et\v{r}il, Patrice Ossona de Mendez
+and Sebastian Siebertz.
+\href{https://doi.org/10.1016/j.ejc.2025.104130}{Decomposition horizons
+and a characterization of stable hereditary classes of graphs}.
+\emph{European Journal of Combinatorics} 129, article 104130, 2025.
+Full version \href{https://arxiv.org/abs/2209.11229}{arXiv:2209.11229}.
+
+\bibitem{dgp}
+Jan Dreier, Jakub Gajarsk\'{y} and Micha{\l} Pilipczuk.
+\href{https://doi.org/10.1145/3798129.3800829}{Efficient reversal of
+transductions of sparse graph classes}.
+In \emph{Proceedings of the ACM Symposium on Theory of Computing
+(STOC)}, 2026. Full version
+\href{https://arxiv.org/abs/2601.14906}{arXiv:2601.14906}.
+
+\bibitem{dmst}
+Jan Dreier, Nikolas M\"ahlmann, Sebastian Siebertz and Szymon Toru\'nczyk.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2023.125}{Indiscernibles
+and flatness in monadically stable and monadically NIP classes}.
+In \emph{ICALP 2023}, LIPIcs 261, article 125, 2023.
+
+\bibitem{littlestone}
+Nick Littlestone.
+\href{https://doi.org/10.1007/BF00116827}{Learning quickly when
+irrelevant attributes abound: A new linear-threshold algorithm}.
+\emph{Machine Learning} 2, 285--318, 1988.
 
 \bibitem{rankwidth}
 Jaroslav Ne\v{s}et\v{r}il, Patrice Ossona de Mendez, Micha{\l} Pilipczuk,
@@ -2504,11 +2740,22 @@ Algorithms and Combinatorics 28. Springer, 2012.
 
 \bibitem{om21}
 Patrice Ossona de Mendez.
-\href{https://doi.org/10.4230/LIPIcs.STACS.2021.2}{First-order
-transductions of graphs}.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2021.2}{First-Order
+Transductions of Graphs (Invited Talk)}.
 In \emph{38th International Symposium on Theoretical Aspects of
 Computer Science (STACS 2021)}, LIPIcs 187, 2:1--2:7.
 Schloss Dagstuhl, 2021.
+
+\bibitem{pw1}
+Qian Peng and Peiwei Wu.
+\href{https://doi.org/10.5281/zenodo.25781701}{Sparsification of
+Monadically Stable Graph Classes by First-Order Transductions}.
+Zenodo preprint, v1.0.0, 2026.
+
+\bibitem{pt}
+Wojciech Przybyszewski and Szymon Toru\'nczyk.
+\href{https://arxiv.org/abs/2505.16745}{Flipping and Forking}.
+Preprint, arXiv:2505.16745, 2025.
 
 \bibitem{shelah}
 Saharon Shelah.

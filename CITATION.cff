@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite this article if you use the results or the accompanying finite checks."
+message: "For the mathematical results, please cite the Zenodo preprint below. For the finite checks, please cite this software release."
 type: software
 title: "Constructive Sparsification of Monadically Stable Relational Structures by First-Order Transductions"
 authors:
@@ -10,10 +10,24 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "2.0.0"
+version: "2.0.1"
 date-released: "2026-12-30"
 repository-code: "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification"
+preferred-citation:
+  type: article
+  title: "Constructive Sparsification of Monadically Stable Relational Structures by First-Order Transductions"
+  authors:
+    - family-names: "Peng"
+      given-names: "Qian"
+    - family-names: "Wu"
+      given-names: "Peiwei"
+  journal: "Zenodo preprint"
+  year: 2026
+  doi: "10.5281/zenodo.25782520"
 abstract: >-
+  The companion software checks finite examples of the constructions in
+  the preprint, including profile promotion, component intersections,
+  shallow minors and graph decoding.
   Every monadically stable class of finite structures over a fixed finite
   relational vocabulary is covered by a single copying-free first-order
   transduction of a nowhere dense class of finite simple graphs. A
