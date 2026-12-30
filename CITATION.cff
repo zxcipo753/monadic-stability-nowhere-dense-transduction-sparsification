@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "For the mathematical results, please cite the Zenodo preprint below. For the finite checks, please cite this software release."
+message: "Cite the preprint for the results and this software for the finite checks. The DOI identifies all versions. Specify v3.0.0 to identify this release."
 type: software
-title: "Constructive Sparsification of Monadically Stable Relational Structures by First-Order Transductions"
+title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
 authors:
   - family-names: "Peng"
     given-names: "Qian"
@@ -10,12 +10,13 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "2.0.1"
+version: "3.0.0"
 date-released: "2026-12-30"
+doi: "10.5281/zenodo.25781700"
 repository-code: "https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification"
 preferred-citation:
   type: article
-  title: "Constructive Sparsification of Monadically Stable Relational Structures by First-Order Transductions"
+  title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
   authors:
     - family-names: "Peng"
       given-names: "Qian"
@@ -23,22 +24,25 @@ preferred-citation:
       given-names: "Peiwei"
   journal: "Zenodo preprint"
   year: 2026
-  doi: "10.5281/zenodo.25782520"
+  doi: "10.5281/zenodo.25781700"
 abstract: >-
-  The companion software checks finite examples of the constructions in
-  the preprint, including profile promotion, component intersections,
-  shallow minors and graph decoding.
-  Every monadically stable class of finite structures over a fixed finite
-  relational vocabulary is covered by a single copying-free first-order
-  transduction of a nowhere dense class of finite simple graphs. A
-  deterministic encoder computes the marked graph without class advice
-  in polynomial time with a class-dependent exponent. Numerical ladder
-  bounds for unary expansions suffice to compute a fixed encoder, its
-  decoder and shallow clique exclusions at any requested depth.
+  The companion program checks 25 groups of finite instances and identities
+  for the sparsification algorithm and the results on tree orders. The
+  manuscript proves a class-independent polynomial exponent at fixed
+  arity for encoding and first-order model checking on monadically stable
+  classes. It gives arity-dependent query lower bounds, characterizes
+  order families for graphs with private linear orders, treats bounded
+  twin-width via ordered matchings and proves the equivalence of three
+  reduct conditions for tree-ordered hosts under joint monadic dependence.
 keywords:
   - monadic stability
   - first-order transductions
   - nowhere dense graph classes
   - finite model theory
+  - structural graph theory
   - relational structures
   - constructive sparsification
+  - first-order model checking
+  - monadic dependence
+  - tree orders
+  - twin-width
