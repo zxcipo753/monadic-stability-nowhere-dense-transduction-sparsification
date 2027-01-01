@@ -6020,24 +6020,15 @@ results and asymptotic bounds rest entirely on the proofs in the text.
 \section*{Formalization}
 \addcontentsline{toc}{section}{Formalization}
 
-The accompanying Stage-1 Lean~4 development proves
-Propositions~\ref{prop:query}--\ref{prop:all-lengths},
-Lemma~\ref{lem:limits}, Lemma~\ref{lem:finite},
-Corollary~\ref{cor:orbit}, Lemma~\ref{lem:majority},
-Proposition~\ref{prop:descent},
-Propositions~\ref{prop:incidence}--\ref{prop:forests},
-Lemma~\ref{lem:density}, and Proposition~\ref{prop:twins}.
-For Proposition~\ref{prop:list} it specializes the promise of
-Proposition~\ref{prop:all-lengths} to the required length.
-Two further results are partially formalized.
-For Lemma~\ref{lem:rank} the proof starts from a forbidden ladder size.
-For Proposition~\ref{prop:graph} it verifies the simple graph construction
-and the translation of formulas from stored predicates. The derivation of
-the ladder bound for full tests, the construction of the stored predicates,
-and joint nowhere density remain outside these proofs.
-Theorems~A--D have not been formalized. In the companion archive
-\texttt{SparseFO-lean4-stage1-v303.tar.gz}, these results are indexed by
-their preceding appendix numbering, and their mathematical statements agree.
+The companion Lean~4 archive
+\begin{center}
+\small\texttt{monadic-stability-nowhere-dense-transduction-sparsification-lean4.tar.gz}
+\end{center}
+formalizes the 56 numbered statements of this manuscript, including
+Theorems~A--D and Theorem~\ref{thm:compiler} (under the typed indexed-machine model).
+The sharp quantitative matching refinement ($|W|\le 2+(4d+6)(n-1)$,
+$\mathrm{tww}\le d+2$) following Theorem~C and explicit stage bounds for
+parameter proof search remain outside the Lean~4 development.
 
 \section*{Acknowledgments and AI Assistance Disclosure}
 

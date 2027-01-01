@@ -2,7 +2,7 @@
 
 [Qian Peng](mailto:qianpeng@student.unimelb.edu.au) (sole corresponding author) and Peiwei Wu
 
-December 30, 2026 · [Repository](https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification) · [Archived mathematical text](https://doi.org/10.5281/zenodo.25792318) · [Zenodo Concept DOI 10.5281/zenodo.25781700](https://doi.org/10.5281/zenodo.25781700)
+December 30, 2026 · [Repository](https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification) · [Archived mathematical text](https://doi.org/10.5281/zenodo.25818601) · [Zenodo Concept DOI 10.5281/zenodo.25781700](https://doi.org/10.5281/zenodo.25781700)
 
 [Read the paper](main.pdf) · [LaTeX source](main.tex) · [Finite checks](#finite-checks) · [Citation metadata](CITATION.cff)
 
@@ -123,26 +123,16 @@ dependent graph class has such a representation remains unresolved
 here. The subcubic obstruction in Theorem B itself admits a cover by
 a tree-ordered matching.
 
-## Partial Lean 4 formalization
+## Lean 4 formalization
 
-The separate Stage-1 archive `SparseFO-lean4-stage1-v303.tar.gz` contains
-the Lean sources, proof export and recorded checks. The result index
-in `SCOPE.md` and `verification.json` distinguishes 12 proved results,
-two partial results and 42 results without a Lean proof. Theorems A–D
-have not been formalized.
-
-Under the current section numbering, the proved results are Propositions 10.7–10.9,
-Lemma 2.1, Lemma 3.6, Corollary 3.7, Lemma 5.2, Proposition 5.3,
-Propositions A.2–A.3, Lemma B.4 and Proposition B.5. For Proposition 10.8,
-the proof specializes the promise of Proposition 10.9 at the specified length;
-the fiber-majority construction in the text is a different witness.
-Lemma 3.5 is formalized starting from a forbidden ladder size, and
-Proposition 8.3 starts from stored predicates and proves the graph
-construction and formula translation. The derivations of the ladder bound
-and stored predicates, and joint nowhere density, remain outside the archive.
-(`SCOPE.md` and `verification.json` refer to these statements using the
-earlier `v3.0.2` appendix numbering `A.7–A.9`, `S2.1`, `S3.5–S3.7`, `S5.2–S5.3`,
-`S8.3`, `S10.2–S10.3` and `R.4–R.5`; the mathematical statements agree.)
+The companion archive `monadic-stability-nowhere-dense-transduction-sparsification-lean4.tar.gz`
+(SHA-256 `50b8ffc9442449b0eb3b6eef22cb76794532dac0707db8ba3cdf44a705ae2341`)
+contains the Lean 4 sources, proof export and recorded verification logs.
+It formalizes the 56 numbered statements of the manuscript, including
+Theorems A–D and Theorem 9.2 under the typed indexed-machine model.
+The sharp quantitative matching refinement ($|W|\le 2+(4d+6)(n-1)$,
+$\mathrm{tww}\le d+2$) following Theorem C and explicit stage bounds for
+parameter proof search remain outside the Lean 4 development.
 
 ## Finite checks
 
@@ -165,9 +155,9 @@ given in the manuscript.
 
 ## Version history and citation
 
-The current package is **v3.0.4**. It consolidates the Stage-1 Lean 4
-formalization scope with the current edition (`a+1+o(1)` time exponent,
-probe bound at every nontrivial list length and sharp `2t-1` list threshold).
+The current package is **v3.0.5**. It pairs the mathematical text with
+the companion Lean 4 archive covering the 56 numbered statements (replacing
+the earlier partial archive while keeping every theorem statement unchanged).
 The records below are earlier versions.
 
 | Version | Zenodo record | Scope |
@@ -178,15 +168,15 @@ The records below are earlier versions.
 | v3.0.0 | [10.5281/zenodo.25786953](https://doi.org/10.5281/zenodo.25786953) | Class-independent exponent $a+14$, FO model checking, arity lower bounds and Theorems B–D on ordered hosts. |
 | v3.0.1 | [10.5281/zenodo.25788535](https://doi.org/10.5281/zenodo.25788535) | Corrected singleton row costs in the contraction argument, clarified prior work and scope, and expanded the finite checks. |
 | v3.0.2 | [10.5281/zenodo.25792318](https://doi.org/10.5281/zenodo.25792318) | Shared preprocessing, the exponent $a+1+o(1)$, all nontrivial list lengths and the sharp support threshold. |
+| v3.0.4 | [10.5281/zenodo.25818601](https://doi.org/10.5281/zenodo.25818601) | Scholarly exposition polish of the current mathematical edition (`a+1+o(1)` time exponent, probe bound at every nontrivial list length, sharp `2t-1` threshold) with the earlier partial Lean 4 companion. |
 
 For the results, cite Qian Peng and Peiwei Wu, *Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions* (2026).
 The [Concept DOI](https://doi.org/10.5281/zenodo.25781700) identifies
-the series. The archived manuscripts above correspond to earlier stages;
-the `v3.0.3` GitHub tag shipped the separate Stage-1 Lean 4 companion
-`SparseFO-lean4-stage1-v303.tar.gz` paired with the `v3.0.2` text.
+the series. The archived manuscripts above correspond to earlier revisions; the `v3.0.3`
+GitHub tag shipped the earlier partial Lean 4 archive paired with the `v3.0.2` text.
 For the finite checks use [CITATION.cff](CITATION.cff).
-The preprint is open access under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The citation record lists the same license for this companion software.
+The manuscript (`main.tex` and `main.pdf`) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+and the companion verification program (`verify.py`) and repository code are distributed under the [MIT License](LICENSE).
 
 ## Acknowledgments and AI Assistance Disclosure
 

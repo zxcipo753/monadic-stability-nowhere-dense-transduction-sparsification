@@ -13,7 +13,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "We prove the sparsification conjecture of Ossona de Mendez and extend it to finite relational structures of arbitrary fixed arity. Every monadically stable class has a first-order representation by a nowhere dense class of graphs. For each finite vocabulary of arity at most a, where a is at least two, a single deterministic algorithm constructs the marked graph from the n-element input alone. On each monadically stable class the graph has almost linear size and a fixed finite palette and copying-free decoder suffice. Construction and first-order model checking for a fixed sentence take O((n+2)^(a+1+epsilon)) time for every positive epsilon. When one element is added, the new tuples have lower-arity descriptions, so all queries at that step can share one graph. Even for fixed sentences, deterministic exact algorithms can be forced to read every entry of a dense table or an unindexed tuple list. For nowhere dense base classes containing a nonempty graph, we characterize the hereditary families of tree orders that suffice for jointly monadically dependent covers of graphs with private chains. From a width-d contraction of a binary structure we construct an ordered matching of joint twin-width at most d+2. Under joint monadic dependence, unrestricted tree orders allowing induced suborders give the same covers with monadically stable relational reducts, nowhere dense graph reducts or matchings. The Stage-1 Lean 4 companion covers selected results on probes, profiles, rank and graph obstructions, with the main theorems outside its scope.",
+  "description": "First released on December 30, 2026 (v1 DOI: https://doi.org/10.5281/zenodo.25781701). We prove the sparsification conjecture of Ossona de Mendez and extend it to finite relational structures of arbitrary fixed arity. Every monadically stable class has a first-order representation by a nowhere dense class of graphs. For each finite vocabulary of arity at most a, where a is at least two, a single deterministic algorithm constructs the marked graph from the n-element input alone. On each monadically stable class the graph has almost linear size and a fixed finite palette and copying-free decoder suffice. Construction and first-order model checking for a fixed sentence take O((n+2)^(a+1+epsilon)) time for every positive epsilon. When one element is added, the new tuples have lower-arity descriptions, so all queries at that step can share one graph. Even for fixed sentences, deterministic exact algorithms can be forced to read every entry of a dense table or an unindexed tuple list. For nowhere dense base classes containing a nonempty graph, we characterize the hereditary families of tree orders that suffice for jointly monadically dependent covers of graphs with private chains. From a width-d contraction of a binary structure we construct an ordered matching of joint twin-width at most d+2. Under joint monadic dependence, unrestricted tree orders allowing induced suborders give the same covers with monadically stable relational reducts, nowhere dense graph reducts or matchings. A companion Lean 4 archive formalizes the numbered statements of the manuscript under the typed indexed-machine model, with the quantitative matching refinement following Theorem C and explicit stage bounds for parameter proof search remaining outside Lean.",
   "keywords": [
     "monadic stability",
     "first-order transductions",
@@ -35,7 +35,7 @@
       "resource_type": "software"
     },
     {
-      "identifier": "10.5281/zenodo.25792318",
+      "identifier": "10.5281/zenodo.25818601",
       "relation": "isNewVersionOf",
       "scheme": "doi",
       "resource_type": "publication-preprint"
@@ -49,5 +49,12 @@
   ],
   "license": "cc-by-4.0",
   "access_right": "open",
-  "version": "3.0.4"
+  "version": "3.0.5",
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "type": "ContactPerson",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ]
 }
