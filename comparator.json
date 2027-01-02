@@ -1,0 +1,18 @@
+{
+  "challenge_module": "SparseFOChallenge",
+  "solution_module": "SparseFOSolution",
+  "theorem_names": [
+    "SparseFO.almost_linear_edges",
+    "SparseFO.direct_uniform",
+    "SparseFO.direct_sparse",
+    "SparseFO.transduction_encoder",
+    "SparseFO.linear_orders",
+    "SparseFO.reduct_equivalence",
+    "SparseFO.private_orders"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

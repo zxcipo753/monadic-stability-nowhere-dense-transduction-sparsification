@@ -1,0 +1,109 @@
+version: v0.4
+project:
+  name: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
+  description: "Standalone Lean 4 specification and verified formalization of structural sparsification and tree-order obstruction results for monadically stable classes of finite relational structures: almost-linear edge density of nowhere dense graphs (SparseFO.almost_linear_edges), conditional direct uniform first-order decoding and nowhere-dense host classes under ladder bounds and a uniform passing-description certificate (SparseFO.direct_uniform, SparseFO.direct_sparse), universal-schedule decoding from half-stability (SparseFO.transduction_encoder), equivalences between bounded twin-width, joint linear orders, linear matching covers, and linear covers on binary structures (SparseFO.linear_orders), equivalence of monadically stable, sparse, and matching tree-ordered reduct covers (SparseFO.reduct_equivalence), and the exact dichotomy characterizing hereditary forest-order covers of private chains over nonempty nowhere dense base classes in relational and graph encodings (SparseFO.private_orders)."
+  url: https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification
+  authors:
+    - name: Qian Peng
+      orcid: "0009-0009-2486-2485"
+    - name: Peiwei Wu
+  responsible_maintainers:
+    - name: Qian Peng
+      orcid: "0009-0009-2486-2485"
+  corresponding_author: Qian Peng
+  contact: qianpeng@student.unimelb.edu.au
+  license: MIT
+  license_note: "Qian Peng and Peiwei Wu grant permission to use, copy, modify, merge, publish, distribute, sublicense, and/or sell this Lean 4 software under the MIT License (Copyright (c) 2026-2027 Qian Peng and Peiwei Wu); Creative Commons Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) covers the companion Zenodo preprint and manuscript."
+
+classification:
+  arxiv: [math.LO, math.CO, cs.LO]
+  msc2020: ["03C13", "05C75", "68Q19"]
+
+sources:
+  - type: paper
+    title: "Class-Independent Polynomial Sparsification of Monadically Stable Relational Structures and Tree-Order Obstructions"
+    authors: [Qian Peng, Peiwei Wu]
+    id: "doi:10.5281/zenodo.25869685"
+    location: "Zenodo v3.0.5, 30 December 2026"
+    relationship: formalizes
+    author_endorsement: participated
+    license: CC-BY-4.0
+    note: "Concept DOI 10.5281/zenodo.25781700; version deposit doi:10.5281/zenodo.25869685 (v3.0.5, published 2026-12-30; companion SCOPE.md reflects v3.0.4 whose structural theorems align with v3.0.5). Upstream repository https://github.com/zxcipo753/monadic-stability-nowhere-dense-transduction-sparsification at commit 8fc05ad19df4727542c1f85553d9f276d0b06fba. This Palomar submission packages standalone SparseFOChallenge.lean alongside SparseFO/ and SparseFOSolution.lean."
+  - type: paper
+    title: "First-Order Transductions of Graphs (Invited Talk)"
+    authors: [Patrice Ossona de Mendez]
+    id: "doi:10.4230/LIPIcs.STACS.2021.2"
+    location: "STACS 2021, LIPIcs 187, 2:1-2:7"
+    relationship: background
+    note: "Conjecture 4.3 on tree-ordered covers with monadically stable unordered reducts motivating the tree-order and reduct results."
+  - type: paper
+    title: "Decomposing graphs into stable and ordered parts"
+    authors: [Hector Buffière, Patrice Ossona de Mendez]
+    id: "arXiv:2505.00594v2"
+    location: "arXiv preprint, 31 December 2025"
+    relationship: background
+    note: "Conjectures 7.1 and 7.2 on nowhere-dense reducts and hereditary tree-ordered covers."
+  - type: paper
+    title: "Monadic dependence from reducts, and applications to twin-width of oriented graphs"
+    authors: [Hector Buffière, Yuquan Lin, Patrice Ossona de Mendez]
+    id: "arXiv:2606.18934v1"
+    location: "arXiv preprint, 17 June 2026"
+    relationship: background
+    note: "Monadic dependence from reducts and ordered graph decompositions."
+  - type: paper
+    title: "First-order model checking on monadically stable graph classes"
+    authors: [Jan Dreier, Ioannis Eleftheriadis, Nikolas Mählmann, Rose McCarty, Michał Pilipczuk, Szymon Toruńczyk]
+    id: "doi:10.1109/FOCS61266.2024.00012"
+    location: "FOCS 2024, pp. 21-30 (full version arXiv:2311.18740v1)"
+    relationship: background
+    note: "First-order model checking on monadically stable graph classes via sparse flips."
+  - type: paper
+    title: "First-order model checking on monadically dependent graph classes"
+    authors: [Jan Dreier, Nikolas Mählmann, Szymon Toruńczyk]
+    id: "arXiv:2611.08143v2"
+    location: "arXiv preprint, 18 December 2026"
+    relationship: background
+    note: "Monadically dependent first-order model checking and structural transduction backgrounds."
+  - type: paper
+    title: "Efficient reversal of transductions of sparse graph classes"
+    authors: [Jan Dreier, Jakub Gajarský, Michał Pilipczuk]
+    id: "doi:10.1145/3798129.3800829"
+    location: "STOC 2026, pp. 1180-1191 (full version arXiv:2601.14906)"
+    relationship: background
+    note: "Algorithmic reversal of first-order transductions of sparse graph classes."
+  - type: paper
+    title: "Refutation of Property-Preserving First-Order Transduction Sparsification"
+    authors: [Qian Peng, Peiwei Wu]
+    id: "doi:10.5281/zenodo.25785913"
+    location: "Zenodo preprint, 2026"
+    relationship: background
+    note: "Companion obstruction paper on property-preserving first-order transduction sparsification."
+  - type: paper
+    title: "Sparsity: Graphs, Structures, and Algorithms"
+    authors: [Jaroslav Nešetřil, Patrice Ossona de Mendez]
+    id: "doi:10.1007/978-3-642-27875-4"
+    location: "Algorithms and Combinatorics 28, Springer, 2012"
+    relationship: background
+    note: "Foundational nowhere-dense and bounded-expansion sparsity theory."
+
+automation:
+  methods:
+    - method: agent
+      tool_setup: Antigravity
+    - method: agent
+      tool_setup: Codex
+  notes: "Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting."
+
+review:
+  status: agent-reviewed
+  notes: "Packaged from the SparseFO Lean 4.35.0 development (pinned mathlib4 rev 56a005855ea17e0b0958f73ec801ae140b0a1679) with static binder, dependency, and contract preflight verification prior to Palomar runner verification."
+
+scope:
+  included: "Seven headline theorems exported in SparseFOChallenge.lean (999 lines, Mathlib imports only): SparseFO.almost_linear_edges (almost-linear edge-growth consequence of lem:subdivision for nowhere dense graphs), SparseFO.direct_uniform and SparseFO.direct_sparse (conditional uniform first-order decoding and nowhere-dense host classes assuming ladder bounds m and a uniform passing-description certificate u : forall X D, Gamma h X D -> PassesAt S D k), SparseFO.transduction_encoder (universal-schedule common decoder and nowhere-dense hosts from half-stability, structural core of Theorem A), SparseFO.linear_orders (four-way equivalence of bounded twin-width, joint linear orders, linear matching covers, and linear covers on finite binary signatures, Theorem C), SparseFO.reduct_equivalence (equivalence of monadically stable, sparse, and matching tree-ordered covers, Theorem D), and SparseFO.private_orders (complete characterization of hereditary forest-order families covering private chains over nonempty nowhere dense base classes, NowhereDense G and HasVertex G, including subcubic and degree-two thresholds, Theorem B). All referenced structures, semantics, inductive types, decoders, and instances (including Encodable FormulaCode and SchemeData / ChainSum instances) are reproduced in SparseFOChallenge.lean."
+  conventions: "Theorems are stated with existential bounds (such as decoder schedule cutoff/index bound k, edge-density threshold N, and existential width parameter d without the explicit d + 2 construction) matching the formalized SparseFO definitions. SparseFOChallenge.lean places sorry solely on the seven comparator target theorems, while proofs reside in SparseFO/ and are re-exported by SparseFOSolution.lean."
+  excluded: "Downstream operational and quantitative runtime/size theorems (including theorem_A, numbered_sparsification, theorem_9_2, operational_compiler, explicit polynomial host-size bounds, algorithmic model-checking/time-probe complexities, and the explicit d + 2 matching width estimate) as well as Appendix limit/obstruction theorems and intermediate proof modules are excluded from SparseFOChallenge.lean strictly to remain within the 1,000-line Challenge file budget; all of them remain proved and exported in SparseFO/ and SparseFOSolution.lean."
+  permitted_axioms: [propext, Quot.sound, Classical.choice]
+
+known_gaps:
+  - "SparseFOChallenge.lean isolates the seven structural theorems within 999 lines; the quantitative polynomial size/runtime compiler bounds (theorem_A, numbered_sparsification, theorem_9_2, operational_compiler) and the explicit d + 2 matching-width bound in Theorem C reside in SparseFO/ and SparseFOSolution.lean outside the compact Challenge interface."
+  - "Universal-schedule decoding in SparseFO.transduction_encoder yields an existential decoder schedule cutoff/index bound k without encoding concrete polynomial degree constants in the Challenge signature, while direct_uniform and direct_sparse assume a uniform passing-description certificate u."
